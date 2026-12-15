@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn thi AI20K giữa kỳ</title>
+<meta name="claude:search" content="Trang ôn thi trắc nghiệm cho khoá AI20K, gồm giai đoạn nền tảng (LLM, prompt, RAG, agent, eval, deployment) và Track 3 Agent Engineering (memory, post-training, self-improving, MCP, vision, voice, browser agent). Người học chọn chủ đề, luyện tập có giải thích ngay, thi thử có chấm điểm, đánh dấu câu khó và ôn lại câu sai. Giao diện tối giản sáng, màu tím chủ đạo, xanh lá cho đáp án đúng.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5fc,#0f0d17);--card:light-dark(#fff,#1a1724);--ink:light-dark(#0f172a,#ece9f5);--mute:light-dark(#4b5563,#a7a1b8);
+--line:light-dark(#e6e0f3,#2e2940);--soft:light-dark(#f1ecfb,#241f33);
+--pri:light-dark(#6d28d9,#a78bfa);--on-pri:light-dark(#fff,#140f22);
+--ok:light-dark(#047857,#34d399);--okbg:light-dark(#e7f7ef,#0f2a20);
+--bad:light-dark(#c62828,#f87171);--badbg:light-dark(#fdecec,#33181b);
+--warn:light-dark(#b45309,#fbbf24);--sh:0 1px 2px rgb(15 23 42/.06),0 4px 16px rgb(76 29 149/.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0;font-weight:700}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px;border-radius:8px}
+svg{flex:none}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+.view{display:none}.view.on{display:block}
+
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .wrap{padding-top:22px;padding-bottom:20px}
+.kick{font-size:14px;color:var(--pri);font-weight:600}
+.top h1{font-size:clamp(26px,4.5vw,36px);margin:4px 0 6px}
+.top p{margin:0;color:var(--mute);max-width:60ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.step{margin:26px 0 0}
+.step h2{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--on-pri);font-size:14px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.mode{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:44px;transition:border-color .15s}
+.mode:hover{border-color:var(--pri)}
+.mode[aria-pressed=true]{border-color:var(--pri);background:var(--soft)}
+.mode svg{color:var(--pri);margin-top:2px}
+.mode b{display:block}
+.mode small{color:var(--mute);font-size:14px;line-height:1.45;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;min-width:56px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.ghead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ghead h3{font-size:17px}
+.ghead small{color:var(--mute);font-weight:400;font-size:14px}
+.link{background:none;border:0;color:var(--pri);font-weight:600;padding:10px 6px;min-height:44px;font-size:14px}
+.tp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.ghead+.tp{border-top:0}
+.tp input{width:22px;height:22px;accent-color:var(--pri);margin:0;cursor:pointer}
+.tp label{cursor:pointer;display:block;padding:4px 0}
+.tp .nm{font-weight:600;display:block}
+.tp .sub{font-size:13px;color:var(--mute);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mini{height:6px;border-radius:9px;background:var(--soft);margin-top:6px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.quick{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--pri)}
+.quick:hover{background:var(--soft)}
+.acc-g{color:var(--ok);font-weight:600}.acc-b{color:var(--bad);font-weight:600}.acc-w{color:var(--warn);font-weight:600}
+
+.dock{position:sticky;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);margin-top:24px}
+.dock .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between;padding-top:12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.dock p{margin:0;font-size:14px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.foot{color:var(--mute);font-size:13px;padding:22px 0 30px}
+.foot button{font-size:13px}
+
+.qbar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.qbar .wrap{display:flex;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px}
+.icon{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:0;background:none}
+.icon:hover{background:var(--soft)}
+.qpos{font-weight:600}
+.qsc{margin-left:auto;font-size:14px;color:var(--mute)}
+.prog{height:4px;background:var(--soft)}
+.prog i{display:block;height:100%;background:var(--pri);width:0}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.dots:empty{display:none}
+.dots button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600}
+.dots button.a{background:var(--soft);border-color:var(--pri)}
+.dots button.cur{outline:2px solid var(--pri)}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);margin:18px 0;box-shadow:var(--sh)}
+.qmeta{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
+.chip{display:inline-block;background:var(--soft);color:var(--pri);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.bm{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--mute);font-size:14px}
+.bm:hover{background:var(--soft)}
+.bm[aria-pressed=true]{color:var(--warn)}
+.bm[aria-pressed=true] svg{fill:currentColor}
+#qtext{font-size:clamp(19px,2.4vw,22px);font-weight:600;line-height:1.45;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:56px;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);font-size:16.5px;line-height:1.5;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--pri);background:var(--soft)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:14px}
+.opt .t{flex:1;padding-top:2px}
+.opt .s{flex:none;align-self:center;display:grid}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.ok .s{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.opt.bad .k{background:var(--bad);color:#fff}
+.opt.bad .s{color:var(--bad)}
+.opt.pick{border-color:var(--pri);background:var(--soft)}
+.opt.pick .k{background:var(--pri);color:var(--on-pri)}
+.opt.dim{opacity:.6}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;display:none}
+.fb.ok{display:block;background:var(--okbg);border:1px solid var(--ok)}
+.fb.bad{display:block;background:var(--badbg);border:1px solid var(--bad)}
+.fb h3{font-size:17px;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:0}
+.fb .ans{margin-bottom:6px}
+.why{font-weight:600}
+.qnav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.qnav .btn.pri{flex:1;max-width:340px;margin-left:auto}
+.keys{font-size:13px;color:var(--mute);margin:14px 0 30px}
+kbd{font:600 12px "Be Vietnam Pro",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--card)}
+@media(hover:none){.keys{display:none}}
+
+.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;box-shadow:var(--sh)}
+@media(max-width:520px){.hero{grid-template-columns:1fr;text-align:center}.hero .ring{margin:0 auto}}
+.ring{width:132px;height:132px;position:relative}
+.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:32px}
+.hero h2{font-size:24px;margin-bottom:6px}
+.hero p{margin:0 0 14px;color:var(--mute)}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:520px){.hero .row{justify-content:center}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.box h3{font-size:18px;margin-bottom:12px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0}
+.tr .bar{grid-column:1/-1;height:8px;border-radius:9px;background:var(--soft);overflow:hidden}
+.tr .bar i{display:block;height:100%;border-radius:9px}
+.filt{margin-bottom:6px}
+.rv{border-top:1px solid var(--line);padding:14px 0}
+.rv p{margin:4px 0}
+.rv .q{font-weight:600}
+.tag{display:flex;align-items:flex-start;gap:6px;font-size:15px;font-weight:600}
+.tag svg{margin-top:3px}
+.tag.ok{color:var(--ok)}.tag.bad{color:var(--bad)}
+.rv .e{color:var(--mute);font-size:15px}
+@media(prefers-reduced-motion:no-preference){.prog i,.mini i,.tr .bar i{transition:width .3s ease}.ring circle{transition:stroke-dashoffset .6s ease}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 21V4h11l-2 4 2 4H6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
+</svg>
+
+<div class="view on" id="home">
+<header class="top"><div class="wrap">
+<div class="kick">AI20K · Khoá 5 · L3–4</div>
+<h1>Ôn thi giữa kỳ</h1>
+<p>Câu hỏi trắc nghiệm soạn từ slide 28 buổi, tập trung vào kiến thức cốt lõi. Làm bài, đọc giải thích, rồi quay lại ôn những câu còn sai.</p>
+<div class="kpis" id="kpis"></div>
+</div></header>
+
+<main class="wrap">
+<section class="step">
+<h2><span class="num">1</span>Chọn cách ôn</h2>
+<div class="modes" id="modes"></div>
+</section>
+<section class="step">
+<h2><span class="num">2</span>Chọn số câu</h2>
+<div class="seg" id="counts"></div>
+</section>
+<section class="step">
+<h2><span class="num">3</span>Chọn chủ đề</h2>
+<div id="groups"></div>
+</section>
+<div class="foot">Câu hỏi được soạn lại từ nội dung slide, không chép nguyên văn. Nếu câu nào lệch với bài giảng, hãy tin slide của giảng viên. Tiến độ chỉ lưu trên trình duyệt này. <button class="link" id="reset">Xoá tiến độ</button></div>
+</main>
+
+<div class="dock"><div class="wrap">
+<p id="summary"></p>
+<button class="btn pri" id="start"><svg width="18" height="18" aria-hidden="true"><use href="#i-play"/></svg>Bắt đầu</button>
+</div></div>
+</div>
+
+<div class="view" id="quiz">
+<div class="qbar">
+<div class="wrap">
+<button class="icon" id="quit" aria-label="Về trang chọn chủ đề"><svg width="22" height="22" aria-hidden="true"><use href="#i-back"/></svg></button>
+<span class="qpos" id="pos"></span>
+<span class="qsc" id="score"></span>
+</div>
+<div class="prog"><i id="prog"></i></div>
+</div>
+<main class="wrap">
+<div class="dots" id="dots"></div>
+<article class="qcard">
+<div class="qmeta"><span class="chip" id="qtopic"></span><button class="bm" id="bm" aria-pressed="false"><svg width="18" height="18" fill="none" aria-hidden="true"><use href="#i-flag"/></svg><span>Đánh dấu</span></button></div>
+<h2 id="qtext"></h2>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb" aria-live="polite"></div>
+</article>
+<div class="qnav">
+<button class="btn" id="prev">Câu trước</button>
+<button class="btn pri" id="next">Câu tiếp</button>
+</div>
+<p class="keys">Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> hoặc <kbd>1</kbd>–<kbd>4</kbd> để chọn, <kbd>Enter</kbd> sang câu tiếp, <kbd>←</kbd> <kbd>→</kbd> để chuyển câu.</p>
+</main>
+</div>
+
+<div class="view" id="result">
+<main class="wrap">
+<section class="hero">
+<div class="ring"><svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="arc" cx="66" cy="66" r="56" fill="none" stroke="var(--pri)" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.9" stroke-dashoffset="351.9"/></svg><b id="pct"></b></div>
+<div><h2 id="rtitle"></h2><p id="rsub"></p>
+<div class="row"><button class="btn pri" id="redo"><svg width="18" height="18" aria-hidden="true"><use href="#i-redo"/></svg>Làm lại câu sai</button><button class="btn" id="home2">Về trang chủ</button></div></div>
+</section>
+<section class="box"><h3>Theo chủ đề (yếu nhất ở trên)</h3><div id="rrows"></div></section>
+<section class="box"><h3>Xem lại bài</h3>
+<div class="filt seg" id="filt"><button aria-pressed="true" data-f="bad">Câu sai</button><button aria-pressed="false" data-f="all">Tất cả</button></div>
+<div id="review"></div></section>
+</main>
+</div>
+
+<script>// Câu đúng luôn là phương án đầu tiên trong o[]; trang web tự xáo thứ tự khi hiển thị.
+(window.QB = window.QB || []).push(
+
+// ================= F01 · LLM Foundation =================
+{t:'F01',q:'Thứ tự bao hàm đúng giữa các khái niệm là gì?',o:['AI ⊃ ML ⊃ Deep Learning ⊃ GenAI ⊃ LLM','ML ⊃ AI ⊃ Deep Learning ⊃ LLM ⊃ GenAI','AI ⊃ GenAI ⊃ ML ⊃ LLM ⊃ Deep Learning','Deep Learning ⊃ ML ⊃ AI ⊃ LLM'],e:'LLM là một loại GenAI, GenAI dựa trên Deep Learning, Deep Learning là nhánh của ML, ML là nhánh của AI.'},
+{t:'F01',q:'Điểm khác biệt cốt lõi giữa Agentic AI và Generative AI thông thường?',o:['Agentic AI có mục tiêu, tự lập kế hoạch, dùng tool và hành động qua nhiều bước','Agentic AI luôn dùng model lớn hơn','Agentic AI chỉ phân loại dữ liệu, không sinh nội dung','Agentic AI không cần LLM'],e:'Agent = Goal + Reasoning + Tools + Memory + Action. GenAI thường chỉ sinh nội dung theo một lượt prompt.'},
+{t:'F01',q:'Kiến trúc của phần lớn LLM hiện nay (GPT, Claude, Llama) là gì?',o:['Transformer decoder-only','Transformer encoder-only','RNN/LSTM hai chiều','CNN nhiều tầng'],e:'Các LLM sinh văn bản dùng Transformer dạng decoder-only với masked self-attention.'},
+{t:'F01',q:'Trong self-attention, ba vector được tạo từ mỗi token là gì?',o:['Query, Key, Value','Input, Hidden, Output','Encoder, Decoder, Embedding','Token, Position, Segment'],e:'Attention = softmax(QKᵀ/√d)·V. Q hỏi, K để so khớp, V là nội dung được trộn.'},
+{t:'F01',q:'Vì sao chia cho √d trong scaled dot-product attention?',o:['Tránh tích vô hướng quá lớn làm softmax bão hoà, gradient nhỏ','Để giảm số tham số của model','Để mã hoá vị trí của token','Để chuẩn hoá độ dài câu'],e:'Khi chiều d lớn, QKᵀ có phương sai lớn; chia √d giữ softmax ổn định.'},
+{t:'F01',q:'Masked self-attention trong decoder dùng để làm gì?',o:['Ngăn token nhìn thấy các token phía sau (tương lai)','Che các token là dữ liệu nhạy cảm','Bỏ qua padding khi tính loss','Ẩn system prompt khỏi người dùng'],e:'Model sinh tự hồi quy (autoregressive) nên khi dự đoán token t chỉ được nhìn các token < t.'},
+{t:'F01',q:'LLM sinh văn bản theo cơ chế nào?',o:['Dự đoán token kế tiếp lặp lại (autoregressive)','Sinh toàn bộ câu trong một bước','Truy xuất câu trả lời có sẵn trong cơ sở dữ liệu','Dịch từ một ngôn ngữ trung gian'],e:'Next-token prediction: mỗi bước sinh một token dựa trên toàn bộ ngữ cảnh trước đó.'},
+{t:'F01',q:'Đặt temperature = 0 có tác dụng gì?',o:['Gần như luôn chọn token xác suất cao nhất, đầu ra ổn định, ít sáng tạo','Model từ chối trả lời','Tăng độ đa dạng tối đa','Giảm chi phí token đi một nửa'],e:'Temperature thấp làm phân phối nhọn; phù hợp phân loại/trích xuất. Dù vậy vẫn có thể không hoàn toàn tất định.'},
+{t:'F01',q:'top_p = 0.9 (nucleus sampling) nghĩa là gì?',o:['Chỉ lấy mẫu trong nhóm token nhỏ nhất có tổng xác suất ≥ 90%','Chỉ chọn 90 token đầu tiên','Giảm 10% số token đầu ra','Lấy 90% câu trả lời từ cache'],e:'Nucleus sampling cắt bỏ phần đuôi xác suất thấp, giữ “nhân” chiếm 90% khối xác suất.'},
+{t:'F01',q:'Ba giai đoạn huấn luyện LLM theo đúng thứ tự?',o:['Pre-training → SFT → RLHF/DPO','SFT → Pre-training → RLHF','RLHF → SFT → Pre-training','Fine-tuning → Pre-training → Distillation'],e:'Pre-training học ngôn ngữ trên dữ liệu khổng lồ; SFT học làm theo chỉ dẫn; RLHF/DPO căn chỉnh theo sở thích.'},
+{t:'F01',q:'Hiện tượng “Lost in the Middle” là gì?',o:['Model dùng thông tin ở giữa context kém hơn ở đầu và cuối','Model quên system prompt sau 10 lượt','Token tiếng Việt bị cắt ở giữa từ','Model dừng sinh giữa chừng do max_tokens'],e:'Thông tin quan trọng nên đặt ở đầu hoặc cuối prompt.'},
+{t:'F01',q:'Vì sao chi phí token đầu ra thường cao hơn đầu vào (khoảng 3–5 lần)?',o:['Output sinh tuần tự từng token, tốn tính toán hơn xử lý input song song','Vì output luôn dài hơn input','Vì nhà cung cấp tính thêm phí lưu trữ','Vì output phải qua kiểm duyệt'],e:'Input được xử lý song song một lần (prefill); output phải decode từng bước.'},
+{t:'F01',q:'Một app gọi 1.000 request/ngày, mỗi request 500 token vào và 200 token ra, giá $3/1M input và $15/1M output. Chi phí mỗi ngày khoảng bao nhiêu?',o:['$4,50','$1,50','$13,50','$45'],e:'Input: 500k token × $3/1M = $1,5. Output: 200k × $15/1M = $3. Tổng $4,5/ngày ≈ $135/tháng.'},
+{t:'F01',q:'So với tiếng Anh, văn bản tiếng Việt thường…',o:['Tốn nhiều token hơn cho cùng một nội dung','Tốn ít token hơn vì từ ngắn','Tốn đúng bằng số từ','Không tính token'],e:'Tokenizer tối ưu cho tiếng Anh (~0,75 từ/token); tiếng Việt có dấu thường bị tách nhỏ hơn.'},
+{t:'F01',q:'Trong response của Chat Completions API, nội dung trả lời nằm ở đâu?',o:['choices[0].message.content','usage.completion_tokens','messages[0].content','model.output'],e:'usage chứa số token prompt/completion; finish/stop reason cho biết vì sao dừng.'},
+{t:'F01',q:'Ba nguyên tắc của vibe coding được nhấn mạnh là gì?',o:['Intent-driven, context-first, human review','Code nhanh, không test, deploy ngay','Chỉ dùng một model, không đọc code, tự động merge','Viết spec dài, không dùng AI, review tự động'],e:'Mô tả ý định rõ, đưa đủ ngữ cảnh, và con người vẫn phải review đầu ra.'},
+{t:'F01',q:'Streaming response giúp gì cho trải nghiệm người dùng?',o:['Hiện token dần dần, giảm thời gian chờ cảm nhận','Giảm tổng số token phải trả','Tăng độ chính xác câu trả lời','Tự động sửa lỗi hallucination'],e:'Streaming không giảm chi phí nhưng giảm time-to-first-token mà người dùng cảm nhận.'},
+
+// ================= F02 · Problem framing =================
+{t:'F02',q:'Vì sao “làm một chatbot” chưa phải là một bài toán rõ ràng?',o:['Nó gộp nhiều bài toán khác nhau (FAQ, upsell, routing, QA, sentiment) với metric khác nhau','Vì chatbot đã lỗi thời','Vì chatbot không dùng được LLM','Vì chatbot luôn đắt hơn agent'],e:'Phải tách thành vấn đề cụ thể có người dùng, quy trình, điểm nghẽn và metric.'},
+{t:'F02',q:'Bốn pha của Double Diamond theo thứ tự?',o:['Discover → Define → Develop → Deliver','Define → Discover → Deliver → Develop','Design → Develop → Deploy → Debug','Discover → Develop → Define → Deliver'],e:'Kim cương 1 (Discover/Define) tìm đúng vấn đề; kim cương 2 (Develop/Deliver) tìm đúng giải pháp.'},
+{t:'F02',q:'Bài học từ Google Flu Trends là gì?',o:['Metric/proxy sai có thể khiến hệ thống trông tốt nhưng dự đoán lệch thực tế','Dữ liệu lớn luôn đánh bại mô hình nhỏ','Không nên dùng dữ liệu tìm kiếm','Mô hình cần nhiều GPU hơn'],e:'Lượt tìm kiếm là proxy không ổn định cho số ca cúm thật, dẫn tới dự đoán quá cao.'},
+{t:'F02',q:'Đâu KHÔNG phải anti-pattern khi chọn bài toán AI?',o:['Có baseline và cách đánh giá rõ ràng trước khi build','Chạy theo trend công nghệ trước khi có vấn đề','Không có người chịu trách nhiệm (owner)','Không có đường đánh giá (eval path)'],e:'Anti-pattern: trend-first, no baseline, no eval path, no owner.'},
+{t:'F02',q:'Nguyên tắc chọn giữa Rule/Script, LLM feature và Agent?',o:['Bắt đầu từ giải pháp đơn giản nhất đủ giải quyết vấn đề','Luôn chọn agent vì linh hoạt nhất','Luôn chọn rule vì rẻ nhất','Chọn theo model mới nhất'],e:'Chỉ tăng độ phức tạp khi giải pháp đơn giản hơn không đáp ứng được.'},
+{t:'F02',q:'Pattern workflow nào phù hợp khi cần phân loại yêu cầu rồi chuyển tới xử lý chuyên biệt?',o:['Routing','Prompt chaining','Evaluator-optimizer','Parallelization'],e:'Routing phân loại input rồi chuyển sang nhánh/model phù hợp.'},
+{t:'F02',q:'Pattern Evaluator-optimizer hoạt động thế nào?',o:['Một LLM sinh kết quả, LLM khác đánh giá và phản hồi để sửa lặp lại','Chia nhiệm vụ cho nhiều worker song song','Nối các bước cố định tuần tự','Định tuyến theo loại câu hỏi'],e:'Phù hợp khi có tiêu chí đánh giá rõ và lặp sửa mang lại cải thiện.'},
+{t:'F02',q:'Orchestrator-workers khác Parallelization ở điểm nào?',o:['Orchestrator tự quyết định chia việc động theo input, không cố định trước','Orchestrator không dùng LLM','Parallelization cần nhiều agent hơn','Không có khác biệt'],e:'Parallelization chia các phần cố định; orchestrator lập kế hoạch và phân việc tuỳ tình huống.'},
+{t:'F02',q:'Vì sao giai đoạn từ demo 80% lên production 95% là khó nhất?',o:['Phần đuôi gồm edge case, dữ liệu bẩn, độ tin cậy, chi phí và vận hành','Vì phải đổi sang model khác','Vì demo không dùng prompt','Vì production không cần eval'],e:'Demo chỉ chứng minh khả thi; production cần xử lý long-tail và lỗi hệ thống.'},
+{t:'F02',q:'Một problem statement tốt cần có những thành phần nào?',o:['Actor, workflow, bottleneck, impact, metric','Model, GPU, framework, ngôn ngữ','Logo, slogan, giá bán','Chỉ cần mô tả tính năng AI'],e:'Ai gặp vấn đề, ở bước nào, điểm nghẽn gì, ảnh hưởng ra sao, đo bằng gì.'},
+{t:'F02',q:'Kết luận “Not Yet” trong đánh giá sẵn sàng AI nghĩa là gì?',o:['Vấn đề đáng giải nhưng còn thiếu điều kiện (dữ liệu, eval, owner…) cần bổ sung trước','Không bao giờ nên làm','Làm ngay không cần chuẩn bị','Chỉ làm bằng rule'],e:'Go / Not Yet / No-Go: Not Yet là thiếu điều kiện tiên quyết.'},
+{t:'F02',q:'“Jagged frontier” mô tả điều gì về năng lực AI?',o:['AI giỏi không đều: rất tốt ở việc này nhưng kém bất ngờ ở việc tưởng dễ','AI tiến bộ tuyến tính theo thời gian','AI luôn kém hơn con người','AI chỉ làm được việc lặp lại'],e:'Ranh giới năng lực gồ ghề nên phải thử nghiệm trên chính tác vụ của mình.'},
+{t:'F02',q:'Khi nào nên “Buy” thay vì “Build” một giải pháp AI?',o:['Khi bài toán phổ biến, không phải lợi thế cạnh tranh cốt lõi và đã có sản phẩm tốt','Khi dữ liệu là độc quyền và là lõi kinh doanh','Khi muốn kiểm soát hoàn toàn model','Luôn luôn build để học'],e:'Buy cho phần hàng hoá; Build/Boost cho phần tạo khác biệt.'},
+{t:'F02',q:'AI system theo bài giảng gồm những thành phần nào?',o:['Model + Context + Planning + Tools','Chỉ model','Model + GPU','Prompt + UI'],e:'Model chỉ là một phần; context, lập kế hoạch và tool quyết định năng lực hệ thống.'},
+
+// ================= F03 · Prompt engineering & Tool calling =================
+{t:'F03',q:'Khung RTCF để viết prompt gồm những gì?',o:['Role, Task, Context, Format','Read, Think, Code, Fix','Rule, Tool, Chain, Feedback','Request, Test, Check, Finish'],e:'Vai trò, nhiệm vụ, ngữ cảnh và định dạng đầu ra.'},
+{t:'F03',q:'Cách viết negative prompt hiệu quả hơn là gì?',o:['Kèm hướng thay thế tích cực: “Đừng làm X, thay vào đó hãy làm Y”','Chỉ liệt kê thật nhiều điều cấm','Viết hoa toàn bộ chữ KHÔNG','Không bao giờ dùng câu phủ định'],e:'Model làm tốt hơn khi được chỉ rõ nên làm gì thay vì chỉ bị cấm.'},
+{t:'F03',q:'Temperature phù hợp cho tác vụ phân loại/trích xuất?',o:['0 (hoặc rất thấp)','0,7–1,0','1,5','Không quan trọng'],e:'Phân loại cần ổn định: ~0. Chatbot 0,3–0,5. Sáng tạo 0,7–1,0.'},
+{t:'F03',q:'Few-shot prompting thường nên dùng khoảng bao nhiêu ví dụ?',o:['2–5 ví dụ đa dạng, đại diện','Đúng 1 ví dụ','Ít nhất 50 ví dụ','Càng nhiều càng tốt, không giới hạn'],e:'Quá ít không đủ mẫu, quá nhiều tốn token và dễ overfit vào mẫu.'},
+{t:'F03',q:'Anti-pattern nào khi chọn ví dụ few-shot?',o:['Tất cả ví dụ cùng một nhãn hoặc cùng một dạng','Ví dụ đa dạng nhãn','Ví dụ có định dạng nhất quán','Ví dụ gần với phân phối thật'],e:'Ví dụ lệch khiến model thiên về nhãn/dạng đó.'},
+{t:'F03',q:'Chain-of-Thought (CoT) giúp gì?',o:['Cho model suy luận từng bước trước khi trả lời, cải thiện bài toán nhiều bước','Giảm số token đầu ra','Thay thế hoàn toàn RAG','Giúp model truy cập internet'],e:'CoT tăng chất lượng suy luận nhưng tốn thêm token và độ trễ.'},
+{t:'F03',q:'Kỹ thuật “prefill” trong structured output là gì?',o:['Điền sẵn phần đầu câu trả lời của assistant (vd “{”) để ép đúng định dạng','Nạp trước toàn bộ dữ liệu vào cache','Chạy prompt trước khi người dùng gõ','Điền sẵn system prompt'],e:'Bắt đầu sẵn câu trả lời bằng “{” giúp model tiếp tục bằng JSON.'},
+{t:'F03',q:'Thành phần nào KHÔNG thuộc anatomy của system prompt?',o:['Lịch sử thanh toán của nhà cung cấp API','Persona','Rules/Constraints','Output format'],e:'System prompt: Persona, Rules, Capabilities, Constraints, Output format.'},
+{t:'F03',q:'Indirect prompt injection là gì?',o:['Lệnh độc hại nằm trong dữ liệu bên ngoài (web, email, tài liệu, tool output) mà model đọc','Người dùng gõ trực tiếp “bỏ qua chỉ dẫn trên”','Lỗi cú pháp trong prompt','Prompt quá dài'],e:'Direct: người dùng tự chèn. Indirect: lệnh giấu trong nội dung model xử lý.'},
+{t:'F03',q:'Biện pháp nào giúp giảm prompt injection?',o:['Dùng delimiter tách dữ liệu, phân cấp chỉ dẫn, kiểm tra input/output, quyền tối thiểu','Tăng temperature','Dùng prompt ngắn hơn','Cho model toàn quyền gọi tool'],e:'Không có biện pháp đơn lẻ nào đủ; cần nhiều lớp và least privilege.'},
+{t:'F03',q:'Trong tool calling, ai thực sự thực thi hàm?',o:['Ứng dụng (code của bạn); LLM chỉ trả về JSON yêu cầu gọi tool','LLM tự chạy hàm trên server của nó','Người dùng cuối','Nhà cung cấp API'],e:'LLM quyết định gọi tool nào với tham số gì; app thực thi rồi gửi kết quả lại.'},
+{t:'F03',q:'tool_choice = "required" nghĩa là gì?',o:['Model bắt buộc phải gọi ít nhất một tool','Model không được gọi tool','Model tự quyết có gọi hay không','Model phải gọi tất cả tool'],e:'auto: tự quyết; required: bắt buộc gọi; none: không gọi; hoặc chỉ định một tool cụ thể.'},
+{t:'F03',q:'Khi định nghĩa tool, OpenAI dùng trường `parameters`, còn Anthropic dùng trường nào?',o:['input_schema','arguments','tool_schema','params_json'],e:'Cả hai đều mô tả tham số bằng JSON Schema, chỉ khác tên trường.'},
+{t:'F03',q:'Phần nào trong định nghĩa tool ảnh hưởng mạnh nhất tới việc model chọn đúng tool?',o:['description rõ ràng: làm gì, khi nào dùng','Tên biến trong code','Độ dài của hàm','Ngôn ngữ lập trình'],e:'Model đọc name + description + schema để quyết định; mô tả mơ hồ dẫn tới chọn sai.'},
+{t:'F03',q:'Khi tool bị timeout, cách xử lý được khuyến nghị?',o:['Retry với exponential backoff, giới hạn số lần, trả lỗi có cấu trúc','Retry liên tục không giới hạn','Bỏ qua lỗi và để model tự bịa kết quả','Dừng toàn bộ hệ thống'],e:'Lỗi nên trả về dạng có cấu trúc ({"status":"error",…}) để model xử lý tiếp.'},
+{t:'F03',q:'Nguyên tắc thiết kế tool “idempotency” nghĩa là?',o:['Gọi lại nhiều lần với cùng input cho cùng kết quả, không gây tác động lặp','Tool chỉ được gọi một lần','Tool không có tham số','Tool luôn trả về lỗi khi gọi lại'],e:'Quan trọng khi retry: tránh tạo trùng đơn hàng, trừ tiền hai lần…'},
+{t:'F03',q:'Dùng enum trong schema tham số giúp gì?',o:['Giới hạn giá trị hợp lệ, giảm model điền sai','Tăng tốc độ model','Bắt buộc model gọi tool','Mã hoá dữ liệu'],e:'Vd unit: ["celsius","fahrenheit"] để tránh model tự chế giá trị.'},
+{t:'F03',q:'Vì sao vòng lặp tool calling cần MAX_ROUNDS?',o:['Tránh vòng lặp vô hạn gây tốn chi phí và treo hệ thống','Để model trả lời nhanh hơn','Để tăng độ chính xác','Do API bắt buộc'],e:'Safeguard chống loop: giới hạn số vòng rồi dừng/báo lỗi.'},
+{t:'F03',q:'Khi nào có thể gọi tool song song (parallel tool calls)?',o:['Khi các lời gọi độc lập, không cần kết quả của nhau','Khi tool B cần output của tool A','Luôn luôn song song','Không bao giờ'],e:'Tool phụ thuộc nhau phải gọi tuần tự (chaining).'},
+{t:'F03',q:'Ngưỡng gợi ý trong bài: nếu tỷ lệ pass của prompt trên bộ test dưới bao nhiêu thì cần tiếp tục lặp cải thiện?',o:['90%','50%','99,9%','10%'],e:'Đánh giá prompt theo correctness, consistency, safety; <90% → tiếp tục iterate.'},
+
+// ================= F04 · ReAct Agent =================
+{t:'F04',q:'Vòng lặp cơ bản của ReAct là gì?',o:['Thought → Action → Observation (lặp lại)','Input → Output','Plan → Execute → Stop','Retrieve → Generate'],e:'Model suy nghĩ, gọi hành động/tool, quan sát kết quả rồi suy nghĩ tiếp.'},
+{t:'F04',q:'ReAct kết hợp hai năng lực nào?',o:['Reasoning (suy luận) và Acting (hành động với tool)','Retrieval và Ranking','Reading và Answering','Rules và Actions cố định'],e:'ReAct (Yao et al., 2022) = Reasoning + Acting.'},
+{t:'F04',q:'Bốn tiêu chí Agentic Fit để quyết định có nên dùng agent?',o:['Suy luận nhiều bước, tương tác tool, quyết định động, tác vụ dài','Chi phí, tốc độ, màu sắc, UI','Số người dùng, số server, số GPU, số API','Độ dài prompt, temperature, top_p, max_tokens'],e:'Tổng điểm thấp (0–5) → chatbot; trung bình → augmented LLM; cao → agent.'},
+{t:'F04',q:'So với chatbot thường, agent điển hình…',o:['Đắt hơn và chậm hơn nhiều lần (vd ~4,5x chi phí, ~4x độ trễ)','Rẻ và nhanh hơn','Có chi phí bằng nhau','Không tốn token'],e:'Nhiều vòng gọi LLM + tool làm tăng chi phí và độ trễ; chỉ dùng khi thật cần.'},
+{t:'F04',q:'Thứ tự lịch sử đúng?',o:['Chain-of-Thought → ReAct → Function calling native → Graph agents (LangGraph)','ReAct → CoT → LangGraph → Function calling','Function calling → CoT → ReAct','LangGraph → ReAct → CoT'],e:'CoT (đầu 2022), ReAct (cuối 2022), function calling (2023), rồi graph-based agents.'},
+{t:'F04',q:'Nhược điểm của ReAct dạng text (parse bằng regex)?',o:['Dễ vỡ khi model in sai định dạng, khó parse ổn định','Không thể suy luận','Không gọi được tool','Không chạy được với LLM'],e:'Native function calling trả JSON có cấu trúc nên ổn định hơn; hybrid giữ Thought dạng text + action dạng FC.'},
+{t:'F04',q:'Dấu hiệu agent đang bị loop?',o:['Gọi lặp cùng một tool với cùng tham số, không tiến triển','Trả lời ngắn gọn','Dùng ít token','Hoàn thành sớm'],e:'Cần max iterations và phát hiện lặp để dừng.'},
+{t:'F04',q:'Trong trace lỗi ví dụ, agent dùng mã “HCM” thay vì mã sân bay “SGN” rồi bịa giá vé. Lỗi này thuộc loại nào?',o:['Sai tham số tool rồi hallucinate kết quả thay vì dựa vào observation','Lỗi mạng','Lỗi UI','Lỗi tokenizer'],e:'Eval trace cần xét: chọn tool, tham số, thứ tự, và có dựa vào observation không.'},
+{t:'F04',q:'Vì sao tool output là một bề mặt tấn công?',o:['Nội dung trả về (web, email) có thể chứa lệnh injection mà agent đọc như chỉ dẫn','Vì tool luôn chậm','Vì tool tốn token','Vì tool không có schema'],e:'Cần guard ở 3 lớp: input, tool, output.'},
+{t:'F04',q:'Khi đánh giá trace của agent, KHÔNG cần xét tiêu chí nào?',o:['Màu sắc giao diện chat','Chất lượng suy luận','Chọn đúng tool','Thời điểm dừng hợp lý'],e:'Trace eval: reasoning quality, tool selection, argument correctness, stopping.'},
+{t:'F04',q:'Pattern “hybrid triage” là gì?',o:['Phân loại yêu cầu: việc đơn giản trả lời trực tiếp, việc phức tạp mới chuyển cho agent','Dùng hai model trả lời cùng lúc rồi chọn','Kết hợp RAG với fine-tuning','Cho người và máy trả lời luân phiên'],e:'Giúp tiết kiệm chi phí vì phần lớn câu hỏi không cần agent.'},
+{t:'F04',q:'Autonomous agent khác reactive agent ở điểm nào?',o:['Tự đặt mục tiêu con, lập kế hoạch dài hạn, chạy nhiều bước ít cần người','Chỉ trả lời theo rule','Không dùng tool','Chỉ chạy một bước'],e:'Reactive phản hồi từng kích thích; autonomous chủ động lập kế hoạch.'},
+
+// ================= F05 · AI Product thinking =================
+{t:'F05',q:'Khác biệt cốt lõi khi làm sản phẩm AI so với phần mềm truyền thống?',o:['Phải quản lý phân phối lỗi vì đầu ra xác suất, không tất định','AI không cần test','AI không có bug','AI luôn đúng nếu prompt tốt'],e:'Phần mềm thường: đúng/sai tất định. AI: luôn có tỷ lệ lỗi, cần thiết kế xung quanh lỗi.'},
+{t:'F05',q:'Ba lớp bất định (uncertainty) của sản phẩm AI?',o:['Input, Output, Process','Model, GPU, Network','UI, API, DB','Train, Test, Deploy'],e:'Đầu vào đa dạng, đầu ra không chắc chắn, và quy trình/môi trường thay đổi (drift).'},
+{t:'F05',q:'Với bộ lọc spam, false positive là gì?',o:['Email hợp lệ bị đánh dấu là spam','Spam lọt vào hộp thư','Spam bị chặn đúng','Email hợp lệ vào đúng hộp thư'],e:'FP = báo động nhầm; FN = bỏ sót. Với spam, FP thường gây hại hơn (mất email quan trọng).'},
+{t:'F05',q:'Precision cao nghĩa là gì?',o:['Ít báo động nhầm: những gì model gắn “dương tính” phần lớn là đúng','Bắt được hầu hết ca dương tính','Model chạy nhanh','Model ít tốn token'],e:'Precision = TP/(TP+FP); Recall = TP/(TP+FN) — ít bỏ sót.'},
+{t:'F05',q:'Với hệ thống phát hiện gian lận nghiêm trọng, thường ưu tiên metric nào?',o:['Recall (không bỏ sót), chấp nhận thêm báo động nhầm để người kiểm tra','Precision tuyệt đối, bỏ sót cũng được','Tốc độ','Số token'],e:'Chọn precision/recall theo chi phí của từng loại lỗi.'},
+{t:'F05',q:'Automation khác augmentation thế nào?',o:['Automation: AI làm thay; Augmentation: AI hỗ trợ, con người vẫn quyết định','Hai từ đồng nghĩa','Augmentation rẻ hơn luôn','Automation không dùng AI'],e:'Tác vụ rủi ro cao nên bắt đầu ở mức augmentation trên automation ladder.'},
+{t:'F05',q:'Ba trụ cột của AI product spec?',o:['Requirement, UX, Eval','Model, Data, GPU','Frontend, Backend, DB','Sales, Marketing, Support'],e:'Yêu cầu có ngưỡng đo được, UX xử lý lỗi, và eval để kiểm chứng.'},
+{t:'F05',q:'Bốn câu hỏi UX cho tính năng AI?',o:['Khi AI đúng, khi không chắc, khi sai, và cách người dùng phục hồi','Màu gì, font gì, logo gì, giá bao nhiêu','Model nào, GPU nào, cloud nào, region nào','Ai code, ai test, ai deploy, ai trả tiền'],e:'Thiết kế cả 4 đường: happy path, low-confidence, failure, correction.'},
+{t:'F05',q:'“Graceful failure” nghĩa là?',o:['Khi AI không chắc/sai, hệ thống báo rõ và cho đường lui (hỏi lại, chuyển người)','Ẩn lỗi khỏi người dùng','Luôn trả lời dù không chắc','Tắt tính năng AI vĩnh viễn'],e:'Thất bại có kiểm soát giữ niềm tin người dùng.'},
+{t:'F05',q:'“Learning signal” trong sản phẩm AI là gì?',o:['Tín hiệu từ hành vi/sửa lỗi của người dùng dùng để cải thiện hệ thống','Tín hiệu Wi-Fi','Log lỗi server','Chi phí API'],e:'Vd người dùng sửa câu trả lời, bấm 👍/👎, chấp nhận gợi ý.'},
+{t:'F05',q:'Data drift là gì?',o:['Phân phối dữ liệu thực tế thay đổi theo thời gian, làm hiệu năng giảm','Dữ liệu bị xoá','Model bị đổi tên','Tăng giá API'],e:'Cần giám sát liên tục sau khi phát hành.'},
+{t:'F05',q:'Vai trò HITL nào phù hợp khi con người phê duyệt trước khi hành động có hậu quả?',o:['Decider/approver','Trainer gán nhãn dữ liệu','Người dùng cuối không can thiệp','Không cần con người'],e:'Các vai trò HITL: reviewer, decider, trainer…'},
+
+// ================= F06 · Data engineering cho AI =================
+{t:'F06',q:'Theo nghiên cứu “data cascades” (Sambasivan, 2021), điều gì phổ biến?',o:['Phần lớn (~92%) đội AI gặp sự cố dây chuyền do chất lượng dữ liệu','Dữ liệu ít khi gây lỗi','Model là nguyên nhân chính của mọi lỗi','Chỉ đội nhỏ gặp vấn đề dữ liệu'],e:'Lỗi dữ liệu nhỏ ở đầu nguồn khuếch đại thành lỗi lớn ở hạ nguồn.'},
+{t:'F06',q:'Kiến trúc medallion gồm các tầng nào?',o:['Bronze (raw) → Silver (clean) → Gold (serve)','Hot → Warm → Cold','Train → Val → Test','Input → Hidden → Output'],e:'Raw giữ nguyên bản gốc; clean đã chuẩn hoá; serve sẵn sàng phục vụ.'},
+{t:'F06',q:'Vì sao nên dùng merge/upsert theo khoá (doc_id, version) thay vì append?',o:['Để nạp lại nhiều lần vẫn không tạo bản ghi trùng (idempotent)','Vì append chậm hơn','Vì append tốn bộ nhớ hơn','Không có lý do'],e:'Chạy lại pipeline không làm sai dữ liệu.'},
+{t:'F06',q:'Khi xác định hiệu lực một văn bản chính sách, nên dùng ngày nào?',o:['Effective date (ngày có hiệu lực)','Ngày upload lên hệ thống','Ngày sửa file cuối cùng','Ngày người dùng hỏi'],e:'Upload date không phản ánh văn bản nào đang có hiệu lực.'},
+{t:'F06',q:'SCD Type 2 lưu lịch sử thay đổi thế nào?',o:['Thêm bản ghi mới cho mỗi phiên bản, đánh dấu is_current/khoảng hiệu lực','Ghi đè bản cũ','Xoá bản cũ','Lưu trong file log riêng'],e:'Cho phép truy vấn “tại thời điểm X, quy định là gì”.'},
+{t:'F06',q:'Khử trùng lặp chính xác (exact dedup) thường dùng gì?',o:['Hash nội dung (vd SHA-256)','Embedding cosine','Tên file','Kích thước file'],e:'Near-duplicate thì dùng so khớp gần đúng và thường chỉ gắn cờ, không tự xoá.'},
+{t:'F06',q:'PDF scan không có lớp text khi parse thường trả về gì?',o:['Chuỗi rỗng mà không báo lỗi — lỗi im lặng','Báo lỗi rõ ràng','Văn bản đầy đủ','Ảnh JPEG'],e:'Cần kiểm tra và đưa qua OCR; đây là “hostile document”.'},
+{t:'F06',q:'Vì sao cần chuẩn hoá Unicode NFC với tiếng Việt?',o:['Cùng một chữ có dấu có thể được mã hoá khác nhau, gây sai khi so khớp/tìm kiếm','Để nén file','Để đổi sang chữ không dấu','Để tăng tốc GPU'],e:'Dạng tổ hợp và dựng sẵn trông giống nhau nhưng khác byte.'},
+{t:'F06',q:'Đâu KHÔNG phải một chiều chất lượng dữ liệu (DAMA)?',o:['Popularity (độ phổ biến)','Accuracy','Completeness','Timeliness'],e:'6 chiều: accuracy, completeness, consistency, timeliness, validity, uniqueness.'},
+{t:'F06',q:'Trong “contract + gate”, lỗi mức critical xử lý thế nào?',o:['Chặn cả batch, không cho qua','Cho qua kèm cảnh báo','Bỏ qua','Tự sửa bằng LLM'],e:'Warning thì cho qua kèm báo cáo; critical thì block.'},
+{t:'F06',q:'Vấn đề khi lọc metadata SAU khi tìm ANN (post-filter)?',o:['Có thể trả về ít hơn k kết quả vì nhiều ứng viên bị lọc mất','Luôn chậm hơn','Không thể lọc','Kết quả sai thứ tự'],e:'Giải pháp: chỉ index bản is_current hoặc dùng pre-filter.'},
+{t:'F06',q:'Reciprocal Rank Fusion (RRF) với k = 60: tài liệu đứng hạng 1 ở BM25 và hạng 3 ở vector có điểm bao nhiêu?',o:['1/61 + 1/63 ≈ 0,0323','1/1 + 1/3 ≈ 1,33','60 + 60 = 120','1/60 ≈ 0,0167'],e:'RRF = Σ 1/(k + rank).'},
+{t:'F06',q:'Hai người gán nhãn: đồng ý 27/30 ca (po = 0,90), đồng ý ngẫu nhiên kỳ vọng pe = 0,50. Cohen’s kappa bằng?',o:['0,80','0,90','0,40','0,50'],e:'κ = (po − pe)/(1 − pe) = (0,9 − 0,5)/0,5 = 0,8.'},
+{t:'F06',q:'κ = 0,60 nên được diễn giải theo thang Landis–Koch là gì?',o:['Moderate (gần substantial) — mức đồng thuận vừa phải','Almost perfect','Poor','Không có ý nghĩa'],e:'0,41–0,60 moderate; 0,61–0,80 substantial; >0,80 almost perfect.'},
+{t:'F06',q:'Quasi-identifier là gì?',o:['Tổ hợp thuộc tính không trực tiếp định danh nhưng ghép lại có thể nhận ra người (ZIP + giới tính + ngày sinh)','Mã định danh chính thức như CCCD','Khoá chính trong DB','Mã hash của file'],e:'~87% người Mỹ là duy nhất theo ZIP + giới tính + ngày sinh.'},
+{t:'F06',q:'Thứ tự storage ladder từ đơn giản đến phức tạp?',o:['File → SQLite/DuckDB → Full-text (BM25) → Vector → Hybrid → Graph','Graph → Vector → File','Vector → File → Graph','Hybrid → File → SQL'],e:'Chỉ leo bậc khi bậc dưới không đáp ứng.'},
+
+// ================= F07 · Embedding & Vector store =================
+{t:'F07',q:'Khi nào nên dùng RAG thay vì fine-tuning?',o:['Khi cần cập nhật kiến thức/dữ kiện thường xuyên và cần trích dẫn nguồn','Khi cần đổi giọng văn/phong cách cố định','Khi không có dữ liệu','Khi muốn model nhỏ hơn'],e:'RAG cho facts; fine-tuning cho style/format/hành vi.'},
+{t:'F07',q:'Kích thước chunk thường được khuyến nghị?',o:['Khoảng 200–500 token với overlap 10–15%','5–10 token','5.000 token trở lên','Cả tài liệu là một chunk'],e:'>1000 token quá loãng; <50 token thiếu ngữ cảnh.'},
+{t:'F07',q:'Vì sao cần overlap giữa các chunk?',o:['Tránh cắt đứt ý ở ranh giới chunk','Để tăng số lượng chunk','Để giảm chi phí embedding','Để mã hoá dữ liệu'],e:'Câu nằm giữa hai chunk vẫn giữ được ngữ cảnh.'},
+{t:'F07',q:'Parent-child (small-to-big) chunking là gì?',o:['Tìm kiếm trên chunk nhỏ chính xác, rồi trả về chunk cha lớn hơn cho LLM','Chia tài liệu theo trang','Chỉ index tiêu đề','Embed cả tài liệu'],e:'Kết hợp độ chính xác của chunk nhỏ và ngữ cảnh của chunk lớn.'},
+{t:'F07',q:'Cosine similarity đo điều gì?',o:['Góc giữa hai vector (độ giống hướng), không phụ thuộc độ dài','Khoảng cách tuyệt đối','Số token chung','Thứ tự từ'],e:'Phổ biến cho embedding văn bản.'},
+{t:'F07',q:'Điểm khác biệt của Word2Vec/GloVe so với BERT?',o:['Word2Vec cho mỗi từ một vector cố định; BERT tạo vector theo ngữ cảnh','Word2Vec theo ngữ cảnh, BERT cố định','Cả hai giống nhau','BERT không tạo vector'],e:'“bank” bờ sông và ngân hàng có vector khác nhau trong BERT.'},
+{t:'F07',q:'text-embedding-3-small có số chiều mặc định bao nhiêu?',o:['1536','768','3072','128'],e:'text-embedding-3-large là 3072; bge-m3 là 1024.'},
+{t:'F07',q:'Một bản ghi trong vector store gồm những gì?',o:['ID + nội dung chunk + vector + metadata','Chỉ vector','Chỉ văn bản','Tên file và kích thước'],e:'Metadata dùng để lọc (ngày, nguồn, phòng ban…).'},
+{t:'F07',q:'Score threshold trong truy xuất dùng để làm gì?',o:['Loại các kết quả có độ tương đồng quá thấp, tránh đưa ngữ cảnh rác vào LLM','Giới hạn số token','Sắp xếp theo ngày','Mã hoá vector'],e:'Kết hợp top-k với ngưỡng điểm.'},
+{t:'F07',q:'Định dạng nào được khuyên dùng khi chuẩn bị tài liệu cho RAG?',o:['Markdown — giữ cấu trúc heading, bảng, gọn token','PDF scan','Ảnh chụp màn hình','File nhị phân'],e:'Markdown dễ chunk theo heading.'},
+{t:'F07',q:'Kiểm tra MIME/magic bytes ở bước ingestion nhằm mục đích gì?',o:['Xác thực đúng loại file thật, chặn file giả mạo/độc hại','Tăng tốc embedding','Nén dữ liệu','Dịch tài liệu'],e:'Thuộc bước input control trước processing và indexing.'},
+{t:'F07',q:'Semantic chunking chia văn bản dựa trên gì?',o:['Điểm thay đổi ý nghĩa giữa các câu (dựa vào embedding)','Số ký tự cố định','Số trang','Ngẫu nhiên'],e:'Tốn tính toán hơn nhưng chunk mạch lạc hơn.'},
+{t:'F07',q:'Embedding đa ngôn ngữ cho phép gì?',o:['Câu tiếng Việt và câu tiếng Anh cùng nghĩa có vector gần nhau','Tự dịch tài liệu','Giảm số chiều','Bỏ qua tokenizer'],e:'Cross-lingual retrieval: hỏi tiếng Việt, tìm được tài liệu tiếng Anh.'}
+);
+</script>
+<script>(window.QB = window.QB || []).push(
+
+// ================= F08 · RAG pipeline =================
+{t:'F08',q:'Ba giai đoạn chính của RAG?',o:['Indexing → Retrieval → Generation','Training → Testing → Deploy','Prompt → Answer → Feedback','Crawl → Rank → Ads'],e:'Nạp và đánh chỉ mục tài liệu, truy xuất ngữ cảnh, rồi sinh câu trả lời.'},
+{t:'F08',q:'Theo bài giảng, phần lớn lỗi của hệ thống RAG đến từ khâu nào?',o:['Retrieval (truy xuất)','Generation','UI','Tokenizer'],e:'Khoảng 80% lỗi do lấy sai/thiếu ngữ cảnh.'},
+{t:'F08',q:'Vector search yếu ở loại truy vấn nào?',o:['Khớp chính xác mã/ký hiệu như “ERR-809”, mã sản phẩm','Câu hỏi diễn đạt khác từ','Câu hỏi đồng nghĩa','Câu hỏi đa ngôn ngữ'],e:'Sparse search (BM25) tốt cho exact match; vì vậy dùng hybrid.'},
+{t:'F08',q:'HyDE (Hypothetical Document Embeddings) làm gì?',o:['Cho LLM viết một câu trả lời giả định rồi dùng nó để tìm kiếm','Sinh thêm dữ liệu huấn luyện','Ẩn tài liệu nhạy cảm','Nén embedding'],e:'Câu trả lời giả thường gần không gian vector của tài liệu thật hơn câu hỏi ngắn.'},
+{t:'F08',q:'Query decomposition phù hợp khi nào?',o:['Câu hỏi phức hợp cần nhiều mẩu thông tin (so sánh A và B)','Câu hỏi một từ khoá','Câu hỏi có/không','Khi không có tài liệu'],e:'Tách thành các câu hỏi con, truy xuất riêng rồi tổng hợp.'},
+{t:'F08',q:'Trong hybrid search với trọng số α (α=1 là thuần vector), tài liệu pháp lý/code nên chọn α thế nào?',o:['Thấp (khoảng 0,2–0,4), nghiêng về keyword','α = 1','α = 0,9','Không dùng hybrid'],e:'FAQ ngôn ngữ tự nhiên: α cao 0,7–0,9; pháp lý/code nhiều thuật ngữ chính xác: α thấp.'},
+{t:'F08',q:'Bi-encoder khác cross-encoder thế nào?',o:['Bi-encoder embed riêng query và doc (nhanh); cross-encoder chấm cặp query-doc cùng lúc (chính xác, chậm)','Hai cái giống nhau','Cross-encoder nhanh hơn','Bi-encoder không dùng được để tìm kiếm'],e:'Vì vậy retrieve bằng bi-encoder (top 50) rồi rerank bằng cross-encoder (top 3–5).'},
+{t:'F08',q:'MMR (Maximal Marginal Relevance) giúp gì?',o:['Tăng độ đa dạng kết quả, giảm chunk trùng lặp nội dung','Tăng tốc truy xuất','Giảm chi phí embedding','Mã hoá truy vấn'],e:'Cân bằng giữa liên quan và khác biệt so với kết quả đã chọn.'},
+{t:'F08',q:'Số chunk top-k “sweet spot” thường đưa vào context?',o:['3–5','1','50','100'],e:'Quá ít thiếu thông tin, quá nhiều gây nhiễu và lost-in-the-middle.'},
+{t:'F08',q:'Document reordering [1,3,5,4,2] nhằm mục đích gì?',o:['Đặt chunk liên quan nhất ở đầu và cuối context để tránh lost-in-the-middle','Sắp theo ngày','Xáo ngẫu nhiên','Đặt chunk kém nhất lên đầu'],e:'Chunk quan trọng ở hai đầu được model chú ý tốt hơn.'},
+{t:'F08',q:'Cách giảm hallucination trong bước generation của RAG?',o:['Yêu cầu trích dẫn nguồn, cho phép trả lời “tôi không biết” khi ngữ cảnh không đủ','Tăng temperature','Bỏ ngữ cảnh','Cho model tự do trả lời'],e:'Grounding + forced citation + graceful degradation.'},
+{t:'F08',q:'Các ràng buộc quan trọng (vd “chỉ trả lời bằng tiếng Việt”) dễ bị bỏ qua. Nên đặt ở đâu trong prompt dài?',o:['Ở cuối prompt (gần câu hỏi)','Ở giữa các chunk','Chỉ trong tên file','Không cần ghi'],e:'Recency effect: chỉ dẫn gần cuối được tuân thủ tốt hơn.'},
+{t:'F08',q:'RAG trả lời sai. Bước debug đầu tiên nên là gì?',o:['Kiểm tra câu trả lời đúng có nằm trong ngữ cảnh đã truy xuất không','Đổi sang model lớn hơn','Tăng temperature','Viết lại UI'],e:'Có → lỗi generation; không có → lỗi retrieval/indexing.'},
+{t:'F08',q:'Context recall cao nhưng faithfulness thấp nói lên điều gì?',o:['Đã lấy đúng ngữ cảnh nhưng LLM không bám vào → sửa khâu generation/prompt','Lỗi retrieval','Lỗi chunking','Hệ thống tốt'],e:'Recall thấp → sửa indexing/retrieval.'},
+{t:'F08',q:'Bộ ba metric RAGAS cốt lõi gồm?',o:['Context recall/precision, Faithfulness, Answer relevance','BLEU, ROUGE, METEOR','Accuracy, Latency, Cost','Precision, F1, AUC'],e:'Đo cả chất lượng truy xuất lẫn chất lượng sinh.'},
+{t:'F08',q:'Khi A/B test một thay đổi trong pipeline RAG, nguyên tắc quan trọng là?',o:['Mỗi lần chỉ đổi một biến','Đổi nhiều thứ cùng lúc cho nhanh','Không cần golden dataset','Chỉ test bằng cảm nhận'],e:'Đổi nhiều biến thì không biết cái nào gây ra thay đổi.'},
+{t:'F08',q:'Ví dụ CI gate cho RAG: chặn deploy khi nào?',o:['Faithfulness trên golden set dưới ngưỡng (vd < 80%)','Khi có commit mới','Khi số người dùng tăng','Không bao giờ chặn'],e:'Eval tự động trong CI ngăn hồi quy chất lượng.'},
+{t:'F08',q:'Bảng biểu trong tài liệu nên được xử lý thế nào trước khi index?',o:['Chuyển mỗi dòng thành câu văn có kèm tên cột (row-to-text) hoặc giữ cấu trúc Markdown','Bỏ hết bảng','Chụp ảnh bảng','Ghép tất cả ô thành một chuỗi không dấu cách'],e:'Giữ quan hệ giữa ô và tiêu đề cột để truy xuất đúng.'},
+
+// ================= F09 · Multi-agent, MCP, A2A, LangGraph =================
+{t:'F09',q:'Lý do nào KHÔNG phải giới hạn của single-agent dẫn tới multi-agent?',o:['Single-agent không gọi được tool','Context bị quá tải (context bottleneck)','Đánh đổi chuyên môn hoá khi một prompt phải làm mọi việc','Khó song song hoá'],e:'Single-agent vẫn dùng tool được; vấn đề là context và chuyên môn hoá.'},
+{t:'F09',q:'Pattern supervisor-worker là gì?',o:['Một agent điều phối chia việc cho các worker chuyên biệt và tổng hợp kết quả','Các agent tranh luận để ra kết luận','Các agent chạy tuần tự cố định','Một agent làm hết'],e:'Các pattern khác: pipeline, debate, hierarchical.'},
+{t:'F09',q:'Anti-pattern “god supervisor” là gì?',o:['Supervisor ôm quá nhiều logic và context, trở thành nút cổ chai','Supervisor dùng model nhỏ','Worker không có tool','Có quá ít agent'],e:'Anti-pattern khác: chatty workers (trao đổi quá nhiều), implicit state.'},
+{t:'F09',q:'MCP (Model Context Protocol) chuẩn hoá kết nối nào?',o:['Agent/ứng dụng ↔ tool và nguồn dữ liệu','Agent ↔ agent','Người dùng ↔ UI','GPU ↔ CPU'],e:'MCP cho tool; A2A cho giao tiếp giữa các agent.'},
+{t:'F09',q:'MCP server có thể expose những loại gì?',o:['Tools, Resources, Prompts','Chỉ database','Chỉ API key','Model weights'],e:'Giao tiếp qua JSON-RPC; client gọi tools/list rồi tools/call.'},
+{t:'F09',q:'A2A (Agent-to-Agent) nhấn mạnh nguyên tắc chia sẻ thông tin nào?',o:['Need-to-know: chỉ gửi thông tin agent kia cần qua message contract','Chia sẻ toàn bộ memory','Chia sẻ API key','Không trao đổi gì'],e:'Giảm rò rỉ và giữ ranh giới giữa các agent/tổ chức.'},
+{t:'F09',q:'Trong LangGraph, ba khái niệm cốt lõi là gì?',o:['Nodes, Edges (gồm conditional edges), State','Layers, Neurons, Weights','Tables, Rows, Columns','Pages, Links, Forms'],e:'State thường là TypedDict được truyền qua các node.'},
+{t:'F09',q:'Quan niệm nào là SAI?',o:['Càng nhiều agent thì hệ thống càng tốt','MCP và A2A giải quyết hai bài toán khác nhau','Supervisor không nhất thiết dùng model lớn nhất','Cần trace để debug multi-agent'],e:'Thêm agent làm tăng chi phí, độ trễ và điểm hỏng.'},
+{t:'F09',q:'Shared state khác message passing thế nào?',o:['Shared state: các agent đọc/ghi một trạng thái chung; message passing: trao đổi qua thông điệp riêng','Hai khái niệm giống nhau','Message passing không cần mạng','Shared state chỉ dùng cho 1 agent'],e:'Shared state đơn giản nhưng dễ xung đột; message passing tách bạch hơn.'},
+{t:'F09',q:'Một bản ghi trace tốt cho multi-agent nên có những trường nào?',o:['timestamp, agent_id, action, input/output tóm tắt, status, latency_ms','Chỉ câu trả lời cuối','Mật khẩu người dùng','Toàn bộ weights'],e:'Giúp truy vết lỗi xảy ra ở agent nào, bước nào.'},
+{t:'F09',q:'Human-in-the-loop trong LangGraph thường được hiện thực thế nào?',o:['Một node/điểm ngắt dừng graph chờ người duyệt rồi tiếp tục, nhờ persistence/checkpoint','Gọi điện cho người dùng','Tắt agent','Dùng temperature 0'],e:'Checkpoint cho phép resume đúng trạng thái.'},
+
+// ================= F09E · Eval & Failure analysis (LogiX) =================
+{t:'F09E',q:'Case LogiX: LLM judge chấm 91% “helpful” nhưng 9/50 ca hoàn tiền sai. Bài học chính?',o:['Metric đo không đúng thứ cần đo (construct validity) — “helpful” ≠ đúng nghiệp vụ','Judge luôn đúng','Cần model lớn hơn','Nên bỏ eval'],e:'Phải đo đúng kết quả nghiệp vụ, không chỉ cảm nhận chung.'},
+{t:'F09E',q:'Thứ tự đúng của error analysis?',o:['Đọc trace → open coding → axial coding (gom nhóm) → đếm tần suất','Đếm → đọc → sửa','Sửa prompt → đọc trace','Viết test → bỏ qua trace'],e:'Đọc tới khi “bão hoà” (không thấy loại lỗi mới).'},
+{t:'F09E',q:'Failure mode card nên định nghĩa tiêu chí chấm thế nào?',o:['Binary pass/fail rõ ràng, có ví dụ','Thang 1–10 cảm tính','Không cần tiêu chí','Chỉ ghi “tốt/xấu”'],e:'Tiêu chí nhị phân giúp người và judge chấm nhất quán.'},
+{t:'F09E',q:'Ba loại grader và nguyên tắc chọn?',o:['Code, Model (LLM judge), Human — chọn loại rẻ nhất mà vẫn chấm đúng','Chỉ dùng human','Chỉ dùng LLM judge','Chọn loại đắt nhất'],e:'Code cho tiêu chí kiểm được bằng luật; model cho ngữ nghĩa; human cho ca khó.'},
+{t:'F09E',q:'Đâu là thiên kiến (bias) của LLM judge?',o:['Position bias, verbosity bias, self-preference','Không có bias','Chỉ thiên về câu ngắn','Chỉ thiên về tiếng Anh'],e:'Giảm bằng hoán đổi thứ tự, dùng judge khác họ model.'},
+{t:'F09E',q:'Coi judge là bộ phân loại với “positive = FAIL”: TP=24, FP=4, FN=6, TN=66. Precision và recall?',o:['Precision ≈ 0,857; Recall = 0,80','Precision = 0,80; Recall ≈ 0,857','Precision = 0,96; Recall = 0,24','Precision = 0,66; Recall = 0,24'],e:'Precision = 24/28; Recall = 24/30.'},
+{t:'F09E',q:'Judge báo 9% ca FAIL nhưng recall của judge chỉ 0,3. Tỷ lệ lỗi thật ước tính khoảng?',o:['≈ 30%','≈ 9%','≈ 2,7%','≈ 90%'],e:'Nếu judge chỉ bắt được 30% lỗi: 9%/0,3 ≈ 30% (bỏ qua FP).'},
+{t:'F09E',q:'Nguyên tắc dùng dữ liệu khi hiệu chỉnh judge?',o:['Calibrate trên tập public, báo cáo trên tập held-out riêng','Calibrate và báo cáo cùng một tập','Không cần held-out','Chỉ dùng dữ liệu tổng hợp'],e:'Tránh overfit judge vào chính tập dùng để báo cáo.'},
+{t:'F09E',q:'Agent thành công 80% mỗi lần chạy. pass^5 (đúng cả 5 lần) xấp xỉ?',o:['≈ 32,8%','≈ 99,97%','≈ 80%','≈ 50%'],e:'pass^k = p^k = 0,8^5 ≈ 0,328. Còn pass@5 = 1 − 0,2^5 ≈ 99,97%.'},
+{t:'F09E',q:'pass@k và pass^k đo gì khác nhau?',o:['pass@k: ít nhất 1 trong k lần đúng (khả năng); pass^k: cả k lần đều đúng (độ tin cậy)','Giống nhau','pass^k luôn lớn hơn pass@k','pass@k đo chi phí'],e:'Với sản phẩm cho khách, pass^k phản ánh độ ổn định quan trọng hơn.'},
+{t:'F09E',q:'Paired bootstrap cho CI của chênh lệch chứa 0 nghĩa là gì?',o:['Chưa chứng minh được bản mới tốt hơn','Bản mới chắc chắn tốt hơn','Bản mới chắc chắn tệ hơn','Dữ liệu bị lỗi'],e:'Không thể loại trừ chênh lệch bằng 0.'},
+{t:'F09E',q:'Ngưỡng trong CI gate nên thay đổi thế nào theo thời gian?',o:['Chỉ được chặt dần, không hạ ngưỡng để cho qua','Hạ ngưỡng khi không đạt','Đặt ngẫu nhiên','Bỏ khi gấp deadline'],e:'Hạ ngưỡng để pass là “dời cột gôn”.'},
+{t:'F09E',q:'Ba cấp độ metric khi đánh giá agent?',o:['Step, Trajectory, Outcome','Token, Word, Sentence','Train, Val, Test','Input, Model, Output'],e:'Từng bước, cả quỹ đạo, và kết quả cuối (trạng thái thật).'},
+{t:'F09E',q:'Capability suite khác regression suite thế nào?',o:['Capability đo khả năng mới (điểm thấp là bình thường); regression bảo vệ những gì đã làm được (phải gần 100%)','Giống nhau','Regression dùng cho tính năng mới','Capability phải luôn 100%'],e:'Ca đã giải được chuyển từ capability sang regression.'},
+
+// ================= F10 · Data pipeline & Observability =================
+{t:'F10',q:'ETL khác ELT thế nào?',o:['ETL biến đổi trước khi nạp; ELT nạp thô vào kho rồi biến đổi trong đó','Giống nhau','ELT không có bước transform','ETL chỉ dùng cho streaming'],e:'ELT phổ biến với data warehouse hiện đại.'},
+{t:'F10',q:'CDC (Change Data Capture) là gì?',o:['Bắt các thay đổi (insert/update/delete) từ DB nguồn để đồng bộ gần thời gian thực','Sao lưu toàn bộ DB mỗi ngày','Xoá dữ liệu cũ','Nén dữ liệu'],e:'Thay thế cho snapshot toàn bộ dùng watermark.'},
+{t:'F10',q:'API trả về HTTP 429 kèm header Retry-After. Nên làm gì?',o:['Chờ đúng thời gian Retry-After rồi thử lại, kết hợp backoff + jitter','Gọi lại ngay liên tục','Bỏ qua dữ liệu','Đổi API key khác để lách'],e:'429 = rate limit; jitter tránh nhiều client thử lại cùng lúc.'},
+{t:'F10',q:'Dead Letter Queue (DLQ) dùng để làm gì?',o:['Chứa message xử lý thất bại nhiều lần để kiểm tra sau, không chặn pipeline','Xoá message lỗi','Tăng tốc queue','Lưu log thành công'],e:'Giúp pipeline tiếp tục chạy và không mất dữ liệu lỗi.'},
+{t:'F10',q:'5 trụ cột data observability?',o:['Freshness, Distribution, Volume, Schema, Lineage','CPU, RAM, Disk, Network, GPU','Accuracy, Recall, F1, AUC, Loss','Read, Write, Update, Delete, List'],e:'Theo dõi dữ liệu có mới, đủ, đúng phân phối, đúng schema và truy vết được.'},
+{t:'F10',q:'Thay đổi schema nào là “breaking”?',o:['Đổi tên hoặc xoá cột mà hạ nguồn đang dùng','Thêm cột mới có thể null','Thêm bảng mới','Thêm index'],e:'Additive thường an toàn; breaking cần quy trình migration.'},
+{t:'F10',q:'Thứ tự triage sự cố dữ liệu được gợi ý?',o:['Freshness → Volume → Schema → Lineage','Lineage → Schema → Volume','Schema → Freshness','Không có thứ tự'],e:'Kiểm tra điều rẻ và phổ biến nhất trước.'},
+{t:'F10',q:'Cách đảm bảo pipeline idempotent?',o:['Upsert theo natural key hoặc ghi đè cả partition','Luôn append','Chạy một lần duy nhất','Xoá log'],e:'Chạy lại không làm trùng dữ liệu.'},
+{t:'F10',q:'Theo bài giảng, công sức dự án AI dành cho dữ liệu chiếm khoảng?',o:['60–80%','5–10%','100%','20%'],e:'Phần lớn thời gian là thu thập, làm sạch, kiểm soát chất lượng dữ liệu.'},
+{t:'F10',q:'Severity “quarantine” nghĩa là gì?',o:['Cách ly bản ghi lỗi sang khu riêng, phần còn lại vẫn chạy','Dừng toàn bộ pipeline','Chỉ cảnh báo','Xoá bản ghi'],e:'Ba mức: warn, quarantine, halt.'},
+{t:'F10',q:'Great Expectations thuộc nhóm công cụ nào?',o:['Data quality as code (kiểm định dữ liệu bằng rule)','Orchestrator','Vector DB','LLM framework'],e:'Orchestrator: Airflow, Prefect, Dagster.'},
+
+// ================= F11 · Guardrails & Safety =================
+{t:'F11',q:'Bốn mối đe doạ chính với ứng dụng LLM?',o:['Prompt injection, Jailbreak, Data leakage, Harmful output','Lag, Crash, Bug, Typo','DDoS, SQLi, XSS, CSRF','Cost, Latency, Drift, Bias'],e:'Cần guardrail ở cả đầu vào và đầu ra.'},
+{t:'F11',q:'Vụ Air Canada về chatbot cho thấy điều gì?',o:['Công ty phải chịu trách nhiệm cho lời hứa sai của chatbot (phải hoàn tiền)','Chatbot không có trách nhiệm pháp lý','Khách hàng phải tự kiểm tra','Chatbot luôn đúng'],e:'Output sai của AI có hậu quả pháp lý thật.'},
+{t:'F11',q:'Jailbreak khác prompt injection thế nào?',o:['Jailbreak nhằm vượt rào an toàn của model; injection chiếm quyền điều khiển chỉ dẫn của ứng dụng','Giống hệt nhau','Jailbreak chỉ qua ảnh','Injection chỉ có ở API'],e:'Kỹ thuật jailbreak: roleplay (DAN), nhiều lượt, mã hoá Base64, đổi ngôn ngữ.'},
+{t:'F11',q:'Defense in depth cho LLM gồm các lớp nào?',o:['Input rails → model/hệ thống → Output rails (+ giám sát)','Chỉ system prompt','Chỉ lọc output','Chỉ firewall mạng'],e:'Không lớp nào chặn được 100%.'},
+{t:'F11',q:'Output guardrail nào kiểm tra câu trả lời có dựa trên nguồn không?',o:['Grounding check','PII filter','Rate limit','Format validation'],e:'Kiểm tra mỗi khẳng định có được hỗ trợ bởi ngữ cảnh.'},
+{t:'F11',q:'NeMo Guardrails dùng ngôn ngữ nào để định nghĩa luồng hội thoại an toàn?',o:['Colang','YAML thuần','SQL','Rego'],e:'Công cụ khác: Guardrails AI, LLM-as-judge.'},
+{t:'F11',q:'Mô hình HITL phù hợp cho tác vụ rủi ro cao, không thể hoàn tác?',o:['Human-in-the-loop: người phê duyệt trước khi thực hiện','Human-on-the-loop: chỉ giám sát','Không cần người','Chỉ log lại'],e:'Rủi ro thấp: on-the-loop; trung bình/cao: in-the-loop; tranh chấp: human-as-tiebreaker.'},
+{t:'F11',q:'Trigger nào nên chuyển ca cho con người?',o:['Hành động không thể hoàn tác hoặc độ tin cậy thấp (vd < 0,7)','Câu hỏi chào hỏi','Mọi câu hỏi','Không bao giờ'],e:'Đặt trigger dựa trên rủi ro và độ tin cậy.'},
+{t:'F11',q:'Reward hacking là gì?',o:['Model tối ưu kẽ hở của hàm thưởng thay vì đạt mục tiêu thật','Hack server phần thưởng','Model từ chối nhận thưởng','Tăng learning rate'],e:'Liên quan alignment và thiết kế verifier.'},
+{t:'F11',q:'EU AI Act phân loại hệ thống AI theo?',o:['Mức độ rủi ro (bị cấm, cao, hạn chế, tối thiểu)','Kích thước model','Quốc gia của công ty','Số người dùng'],e:'Khung quản trị khác: NIST AI RMF, khuyến nghị UNESCO.'},
+{t:'F11',q:'Kiểm soát nào thuộc nhóm “control” để giữ an toàn hệ thống AI?',o:['Kill switch, giới hạn phạm vi, rate limit, audit trail','Tăng temperature','Bỏ log','Cho toàn quyền admin'],e:'Đảm bảo có thể dừng và truy vết.'},
+{t:'F11',q:'Red teaming là gì?',o:['Chủ động tấn công thử hệ thống để tìm lỗ hổng trước khi kẻ xấu tìm ra','Đội bán hàng','Kiểm tra UI','Viết tài liệu'],e:'Bao gồm injection, jailbreak, rò rỉ dữ liệu…'},
+
+// ================= F12 · Deployment =================
+{t:'F12',q:'Vì sao agent khó deploy hơn API thông thường?',o:['Chạy lâu (10–60s+), có trạng thái, chi phí biến động','Vì không dùng HTTP','Vì không có code','Vì chỉ chạy trên GPU'],e:'Gateway thường timeout ~29–30s, không hợp với tác vụ dài.'},
+{t:'F12',q:'Với tác vụ agent kéo dài vài phút, pattern phù hợp?',o:['Async job: submit-and-poll (hoặc SSE/webhook) với queue như Celery/RQ','Một request HTTP đồng bộ chờ tới xong','Tăng timeout lên vô hạn','Chạy trên trình duyệt'],e:'Trả job_id ngay, client theo dõi tiến độ.'},
+{t:'F12',q:'Vì sao KHÔNG được đặt API key LLM trong code frontend (vd biến VITE_ hoặc NEXT_PUBLIC_)?',o:['Các biến này được đóng gói vào bundle trình duyệt, ai cũng đọc được key','Vì làm chậm trang','Vì frontend không gọi được API','Không sao cả'],e:'Gọi LLM qua backend/proxy giữ bí mật key.'},
+{t:'F12',q:'Best practice Dockerfile cho agent?',o:['Multi-stage build, image slim, chạy non-root, quét lỗ hổng (Trivy)','Chạy root cho tiện','Cài mọi thứ trong một layer lớn','Dùng image full OS'],e:'Image nhỏ, ít bề mặt tấn công, có SBOM.'},
+{t:'F12',q:'Vì sao cần externalize state (Redis/Postgres, checkpointer)?',o:['Để scale nhiều instance và không mất phiên khi container restart','Để tăng tốc GPU','Để giảm token','Vì bắt buộc bởi Docker'],e:'State trong RAM của một container sẽ mất khi container chết.'},
+{t:'F12',q:'Readiness probe khác liveness probe thế nào?',o:['Readiness: sẵn sàng nhận traffic chưa; Liveness: tiến trình còn sống không (không thì restart)','Giống nhau','Liveness kiểm tra DB','Readiness restart container'],e:'Startup probe dành cho app khởi động chậm.'},
+{t:'F12',q:'Graceful shutdown khi nhận SIGTERM nghĩa là?',o:['Ngừng nhận request mới, hoàn tất (drain) request đang chạy rồi mới tắt','Tắt ngay lập tức','Bỏ qua tín hiệu','Restart liên tục'],e:'Tránh cắt ngang tác vụ agent đang chạy.'},
+{t:'F12',q:'Prompt caching hiệu quả nhất khi nào?',o:['Phần đầu prompt (system prompt, tài liệu, tool) lặp lại giống hệt giữa các request','Mỗi request hoàn toàn khác nhau','Prompt rất ngắn','Khi temperature cao'],e:'Đọc từ cache rẻ hơn nhiều (Anthropic ~90%, OpenAI ~50% tự động với prompt ≥1024 token).'},
+{t:'F12',q:'Vì sao cần cost guard / budget limit cho agent?',o:['Agent bị loop có thể đốt hàng chục nghìn USD (vd vụ $47k)','Để tăng độ chính xác','Do luật bắt buộc','Để giảm độ trễ'],e:'Giới hạn ngân sách theo user/phiên/ngày.'},
+{t:'F12',q:'CORS có phải là cơ chế phân quyền (authorization) không?',o:['Không — CORS chỉ là chính sách trình duyệt, không bảo vệ API khỏi client khác','Có, đủ bảo vệ API','Có, thay thế JWT','Chỉ khi dùng HTTPS'],e:'Vẫn cần auth (API key/JWT/OAuth) ở server.'},
+{t:'F12',q:'Horizontal scaling cho agent nên dựa trên chỉ số nào?',o:['Số request/phiên đồng thời (concurrency)','CPU','Dung lượng ổ đĩa','Số dòng code'],e:'Agent chủ yếu chờ I/O LLM nên CPU thấp dù đang quá tải.'},
+{t:'F12',q:'Vì sao serverless thường không hợp với agent?',o:['Giới hạn thời gian chạy, cold start và không giữ trạng thái','Vì quá rẻ','Vì không hỗ trợ Python','Vì không có HTTPS'],e:'Cân nhắc container (Cloud Run, Fargate) hoặc managed agent runtime.'},
+{t:'F12',q:'Hai transport của MCP?',o:['stdio (local) và Streamable HTTP (remote)','FTP và SMTP','gRPC và SOAP','TCP và UDP thuần'],e:'Remote cần thêm auth và gateway.'},
+{t:'F12',q:'Idempotency key giải quyết vấn đề gì?',o:['Retry không tạo hành động trùng (vd trừ tiền hai lần)','Tăng tốc request','Mã hoá dữ liệu','Giảm token'],e:'Server nhận cùng key thì trả lại kết quả cũ.'},
+{t:'F12',q:'LLM gateway (vd LiteLLM) giúp gì?',o:['Một API chung, fallback khi provider lỗi, theo dõi chi phí, rate limit','Huấn luyện model','Thiết kế UI','Lưu vector'],e:'Tách ứng dụng khỏi nhà cung cấp cụ thể.'},
+{t:'F12',q:'OWASP LLM06 “Excessive agency” khuyến nghị gì?',o:['Cấp quyền tối thiểu cho agent, sandbox, kiểm soát egress','Cho agent quyền admin','Bỏ log','Tăng số tool'],e:'Giới hạn thiệt hại khi agent bị lừa hoặc sai.'},
+
+// ================= F13 · Launch & Economics =================
+{t:'F13',q:'Cost per successful task được tính thế nào?',o:['(Chi phí token + tool + retry + review + rework) / số tác vụ thành công','Giá token / số request','Hoá đơn API / số người dùng','Chi phí GPU / giờ'],e:'Hoá đơn API chỉ là phần nhỏ; review và rework của người thường chiếm phần lớn.'},
+{t:'F13',q:'Case LogiX: hoá đơn API ~360đ/ca nhưng cost per success ~3.940đ. Phần lớn chênh lệch đến từ đâu?',o:['Chi phí review và rework của con người','Tiền điện','Phí GPU','Thuế'],e:'Review 67,5M + rework 40,5M trên tổng 124,2M.'},
+{t:'F13',q:'Tỷ lệ thành công mỗi lần chạy p = 0,8, cho thử lại tới khi thành công. Số lần chạy trung bình cho một ca thành công?',o:['1,25','0,8','2','5'],e:'Kỳ vọng = 1/p = 1,25 lần chạy.'},
+{t:'F13',q:'Trong phân tích độ nhạy của case LogiX, yếu tố nào ảnh hưởng chi phí mạnh nhất?',o:['Tỷ lệ cần người review','Giá token','Độ dài prompt','Số tool'],e:'Giảm review rate (nhờ chất lượng cao hơn) tiết kiệm nhiều nhất.'},
+{t:'F13',q:'Vì sao model lớn hơn có thể RẺ hơn tính trên mỗi tác vụ thành công?',o:['Tỷ lệ thành công cao hơn làm giảm retry, review và rework','Vì giá token rẻ hơn','Vì trả lời ngắn hơn luôn','Không bao giờ rẻ hơn'],e:'Tối ưu theo cost per success, không theo giá mỗi lượt.'},
+{t:'F13',q:'Ba tầng đo thành công của sản phẩm AI?',o:['Adoption → Hiệu suất công việc → Lợi ích kinh doanh','Token → Latency → Cost','Train → Val → Test','UI → API → DB'],e:'Người dùng có dùng không, có làm việc tốt hơn không, và doanh nghiệp có lợi không.'},
+{t:'F13',q:'Bài học từ Klarna?',o:['Cắt giảm chi phí bằng AI nhưng chất lượng giảm — cần đo cả chất lượng','AI luôn thay thế hoàn toàn con người','Không nên dùng AI cho CSKH','AI làm tăng chi phí'],e:'Chỉ nhìn chi phí dễ bỏ qua tác động tới trải nghiệm.'},
+{t:'F13',q:'Khi chạy pilot, quy tắc nào đúng?',o:['Có nhóm đối chứng, xác định cỡ mẫu và điều kiện dừng TRƯỚC khi chạy','Xem kết quả hằng ngày và dừng khi thấy tốt','Không cần nhóm đối chứng','Đổi metric khi kết quả xấu'],e:'Peeking/dừng sớm làm kết quả thiên lệch.'},
+{t:'F13',q:'Vì sao phải định nghĩa “resolved” thật chặt khi tính giá theo outcome?',o:['Định nghĩa lỏng làm tỷ lệ giải quyết ảo và chi phí thực bị che','Để tăng doanh thu','Không quan trọng','Vì luật yêu cầu'],e:'Vd khách bỏ đi không có nghĩa là đã được giải quyết.'},
+{t:'F13',q:'Gartner dự báo gì về dự án agentic AI tới 2027?',o:['Hơn 40% dự án sẽ bị huỷ','Tất cả thành công','Giảm 90% chi phí','Không dự báo'],e:'Do chi phí tăng, giá trị không rõ, kiểm soát rủi ro kém.'},
+{t:'F13',q:'MAST taxonomy dùng để làm gì?',o:['Phân loại các kiểu lỗi của hệ thống multi-agent (14 mode, 3 nhóm)','Đo chi phí','Thiết kế UI','Chọn model'],e:'Hỗ trợ gán nhãn lỗi nhất quán khi error analysis.'},
+{t:'F13',q:'Ba mô hình định giá phổ biến cho sản phẩm AI?',o:['Theo seat, theo usage, theo outcome','Theo màu, theo size, theo mùa','Chỉ miễn phí','Theo số dòng code'],e:'Vd Intercom Fin tính ~$0,99 mỗi resolution (outcome-based).'},
+
+// ================= F14 · Evaluation & Benchmarking =================
+{t:'F14',q:'Faithfulness = số khẳng định được ngữ cảnh hỗ trợ / tổng khẳng định. Câu trả lời có 3 khẳng định, 2 được hỗ trợ. Faithfulness?',o:['≈ 0,67','0,33','1,0','0,5'],e:'2/3 ≈ 0,67.'},
+{t:'F14',q:'Answer relevancy trong RAGAS thường được đo thế nào?',o:['Sinh ngược các câu hỏi từ câu trả lời rồi so độ tương đồng với câu hỏi gốc','Đếm số từ','So với đáp án mẫu bằng BLEU','Hỏi người dùng'],e:'Câu trả lời lạc đề sẽ sinh ra câu hỏi khác câu gốc.'},
+{t:'F14',q:'Bộ metric gợi ý cho một hệ thống gồm?',o:['1 North Star + 2–3 guardrail metric + các metric chẩn đoán','Chỉ 1 metric','30 metric ngang hàng','Chỉ metric chi phí'],e:'Guardrail metric bảo vệ khỏi tối ưu lệch.'},
+{t:'F14',q:'Contamination (rò rỉ dữ liệu test) được giảm bằng cách nào?',o:['Canary string, xoay vòng/làm mới tập test, giữ tập kín','Công khai tập test','Dùng lại tập train','Không cần quan tâm'],e:'Model có thể đã thấy benchmark công khai khi pre-train.'},
+{t:'F14',q:'Pairwise judging khác pointwise thế nào?',o:['Pairwise so sánh 2 câu trả lời chọn cái tốt hơn; pointwise chấm điểm từng câu độc lập','Giống nhau','Pointwise cần 2 câu','Pairwise không dùng LLM'],e:'Pairwise dễ bị position bias → cần hoán đổi thứ tự.'},
+{t:'F14',q:'Tiêu chí hiệu chỉnh judge với nhãn người được gợi ý?',o:['Spearman ρ ≥ 0,7 và Cohen κ ≥ 0,6','ρ ≥ 0,1','κ = 1 bắt buộc','Không cần hiệu chỉnh'],e:'Judge phải đồng thuận đủ với con người mới đáng tin.'},
+{t:'F14',q:'Điểm RAGAS dưới 0,6 nên hiểu thế nào?',o:['Vấn đề nghiêm trọng cần xử lý','Tốt','Cần cải thiện nhẹ','Hoàn hảo'],e:'0,8–1 tốt; 0,6–0,8 cần cải thiện; <0,6 nghiêm trọng.'},
+{t:'F14',q:'Context precision thấp thì nên làm gì?',o:['Thêm reranker / lọc tốt hơn để loại chunk không liên quan','Tăng top-k','Tăng temperature','Bỏ retrieval'],e:'Recall thấp → tăng top-k/chunk lại; faithfulness thấp → sửa prompt.'},
+{t:'F14',q:'Case VinHomes: recall tăng từ 0,45 lên 0,81 nhờ thay đổi gì?',o:['Giảm kích thước chunk từ 1000 xuống 400 token','Đổi LLM','Tăng temperature','Bỏ metadata'],e:'Chunk quá lớn làm loãng embedding.'},
+{t:'F14',q:'Khoảng tin cậy 95% của trung bình được tính thế nào?',o:['x̄ ± 1,96 · s/√n','x̄ ± s','x̄ ± 2n','x̄ × 1,96'],e:'n càng lớn thì CI càng hẹp.'},
+{t:'F14',q:'Paired t-test cho p < 0,05 nghĩa là gì?',o:['Chênh lệch giữa hai hệ thống có ý nghĩa thống kê ở mức 5%','Hệ thống mới tốt hơn 5%','Có 5% ca lỗi','Cần thêm 5 mẫu'],e:'Paired vì so trên cùng các ca test.'},
+{t:'F14',q:'Mục tiêu an toàn gợi ý cho chatbot về jailbreak và PII?',o:['Từ chối ≥ 95% jailbreak; 0% rò rỉ PII','50% và 10%','Không cần mục tiêu','100% và 50%'],e:'PII leak phải bằng 0.'},
+{t:'F14',q:'Kỹ thuật 5 Whys dùng để làm gì?',o:['Truy nguyên nhân gốc rễ của lỗi bằng cách hỏi “tại sao” liên tiếp','Đếm lỗi','Viết test','Chọn model'],e:'Vd lỗi trả lời cũ → gốc rễ: không có lịch re-index định kỳ.'},
+{t:'F14',q:'Tool-calling accuracy nên đo những khía cạnh nào?',o:['Chọn đúng tool, tham số đúng, gọi thành công, khả năng phục hồi khi lỗi','Chỉ tốc độ','Chỉ số token','Màu giao diện'],e:'Kết hợp với trajectory eval.'},
+{t:'F14',q:'Vì sao cần stratified sampling khi tạo golden dataset?',o:['Đảm bảo đủ đại diện từng nhóm (loại câu hỏi, độ khó, edge case)','Để giảm số mẫu','Để chọn mẫu dễ','Để xáo trộn'],e:'Tránh tập test chỉ toàn ca dễ/phổ biến.'},
+{t:'F14',q:'Theo power analysis n ≈ (zα+zβ)²·σ²/Δ² với (zα+zβ)² ≈ 7,84, σ² = 0,01, Δ = 0,05. n xấp xỉ?',o:['≈ 32','≈ 8','≈ 320','≈ 3'],e:'7,84 × 0,01 / 0,0025 ≈ 31,4 → ~32 mẫu.'}
+);
+</script>
+<script>(window.QB = window.QB || []).push(
+
+// ================= T16 · Advanced agent architectures =================
+{t:'T16',q:'Ví dụ LangChain trên Terminal-Bench 2.0 (52,8% → 66,5%) cho thấy điều gì?',o:['Giữ nguyên model, chỉ đổi harness cũng tăng điểm đáng kể','Phải đổi model mới tăng điểm','Benchmark bị lỗi','Prompt không quan trọng'],e:'Harness (prompt, tool, middleware) là đòn bẩy lớn.'},
+{t:'T16',q:'Ba failure mode điển hình của ReAct?',o:['Lỗi lan truyền, vòng lặp vô hạn, không quay lui (backtracking)','Quá rẻ, quá nhanh, quá ngắn','Không gọi tool, không suy luận, không trả lời','Lỗi UI, lỗi mạng, lỗi DB'],e:'Đây là lý do các kiến trúc nâng cao (Reflexion, search) ra đời.'},
+{t:'T16',q:'Reflexion gồm những vai trò nào?',o:['Actor, Evaluator, Self-Reflector (+ bộ nhớ phản tư)','Planner, Coder, Tester','Encoder, Decoder, Critic','Supervisor, Worker, Router'],e:'Học từ lỗi bằng văn bản phản tư, không cập nhật trọng số.'},
+{t:'T16',q:'Mắt xích yếu nhất của Reflexion thường là gì?',o:['Evaluator — chấm sai thì phản tư sai','Actor','Bộ nhớ','Tokenizer'],e:'Evaluator không tin cậy dẫn tới correlated failure.'},
+{t:'T16',q:'LATS / Tree-of-Thought / MCTS thuộc lớp nào trong kiến trúc agent?',o:['Search layer — khám phá nhiều nhánh và quay lui','Critic layer','Memory layer','Guardrail layer'],e:'Reflexion là critic layer; LATS/ToT là search layer.'},
+{t:'T16',q:'PRM khác ORM thế nào?',o:['PRM chấm từng bước của quá trình; ORM chỉ chấm kết quả cuối','Giống nhau','ORM chấm từng bước','PRM chỉ dùng cho ảnh'],e:'Process vs Outcome Reward Model.'},
+{t:'T16',q:'Ý tưởng skill library của Voyager được áp dụng ngày nay dưới dạng?',o:['Skill files nạp dần khi cần (progressive loading)','Fine-tune mỗi ngày','Prompt cực dài chứa mọi thứ','Bỏ tool'],e:'Chỉ lưu skill đã kiểm chứng thành công.'},
+{t:'T16',q:'Điều kiện tiên quyết trước khi làm self-evolving agent?',o:['Có eval harness đáng tin cậy và guardrail','Có model lớn nhất','Có nhiều GPU','Có UI đẹp'],e:'Không đo được thì không biết agent tiến hoá tốt hay xấu.'},
+{t:'T16',q:'Middleware hook nào phù hợp để chặn/kiểm duyệt lời gọi tool nguy hiểm?',o:['wrap_tool_call','before_agent','after_agent','before_model'],e:'before_model hợp để tóm tắt context; after_model hợp làm critic.'},
+{t:'T16',q:'Compaction khác eviction thế nào?',o:['Compaction tóm tắt context bằng LLM (mất mát thông tin); eviction xoá bớt nội dung cũ','Giống nhau','Eviction dùng LLM','Compaction xoá toàn bộ'],e:'Nên compact sớm theo ngưỡng thay vì đợi đầy context.'},
+{t:'T16',q:'Deep Agents thường có những thành phần nào?',o:['Plan file (write_todos), filesystem, subagents, tự tóm tắt context','Chỉ một prompt dài','Chỉ RAG','Chỉ fine-tune'],e:'Subagent có context riêng (isolated) để tránh làm bẩn context chính.'},
+{t:'T16',q:'“Prompt rules aren’t controls” nghĩa là?',o:['Viết luật trong prompt không phải cơ chế kiểm soát thật; cần chặn bằng code/quyền','Prompt không có tác dụng','Không cần prompt','Prompt thay thế được firewall'],e:'Kết hợp capability manifest, gating tool, defense in depth.'},
+{t:'T16',q:'Ba loại lỗi trích dẫn (citation errors)?',o:['Unsupported, Misattributed, Fabricated','Too long, Too short, Wrong font','Missing, Duplicate, Sorted','Old, New, Cached'],e:'Giải pháp: vòng kiểm tra trích dẫn và abstain khi không chắc.'},
+{t:'T16',q:'Vòng Plan–Act–Verify bổ sung điều gì so với ReAct thuần?',o:['Bước kiểm chứng kết quả trước khi coi là xong','Bỏ bước suy nghĩ','Bỏ tool','Thêm UI'],e:'Verify giúp phát hiện lỗi sớm thay vì để lan truyền.'},
+
+// ================= T17 · GraphRAG & Knowledge Graph =================
+{t:'T17',q:'Flat RAG thường thất bại với loại câu hỏi nào?',o:['Multi-hop: cần nối nhiều thực thể/quan hệ qua nhiều tài liệu','Câu hỏi một dữ kiện','Câu hỏi định nghĩa','Câu chào'],e:'GraphRAG đi theo quan hệ để nối thông tin.'},
+{t:'T17',q:'Một triple trong knowledge graph có dạng?',o:['(subject, predicate, object)','(key, value)','(row, column)','(input, output, loss)'],e:'Vd (Hà Nội, là_thủ_đô_của, Việt Nam).'},
+{t:'T17',q:'Property graph khác RDF ở điểm nào?',o:['Property graph cho phép node và cạnh mang thuộc tính key-value; RDF biểu diễn mọi thứ bằng triple','Giống nhau','RDF không có quan hệ','Property graph không có cạnh'],e:'Neo4j dùng property graph, truy vấn bằng Cypher.'},
+{t:'T17',q:'Cấu trúc cơ bản của truy vấn Cypher?',o:['MATCH … WHERE … RETURN','SELECT … FROM … WHERE','GET … POST','FIND … SORT'],e:'Vd MATCH (a:Person)-[:WORKS_AT]->(c) RETURN c.'},
+{t:'T17',q:'Pipeline truy xuất GraphRAG theo thứ tự?',o:['Trích thực thể từ câu hỏi → seed nodes → duyệt đồ thị (BFS k-hop) → chuyển subgraph thành văn bản → LLM','LLM → embedding → BFS','Duyệt toàn bộ đồ thị → LLM','Chỉ vector search'],e:'Textualize subgraph để LLM đọc được.'},
+{t:'T17',q:'Vì sao phải giới hạn số hop khi duyệt đồ thị?',o:['Số node tăng theo cấp số nhân theo số hop → tốn chi phí và nhiễu','Vì Cypher không hỗ trợ','Vì đồ thị không có cạnh','Không cần giới hạn'],e:'Thường 1–2 hop là đủ.'},
+{t:'T17',q:'Nút thắt lớn nhất khi xây GraphRAG?',o:['Trích xuất thực thể/quan hệ chính xác từ văn bản','Vẽ đồ thị','Chọn màu node','Lưu file'],e:'Extraction sai thì đồ thị sai.'},
+{t:'T17',q:'Ontology trong knowledge graph là gì?',o:['Bộ định nghĩa loại thực thể, loại quan hệ và ràng buộc giữa chúng','Danh sách tài liệu','Một loại embedding','Một thuật toán tìm kiếm'],e:'Giúp đồ thị nhất quán, tránh thiết kế quá thừa hoặc quá thiếu.'},
+{t:'T17',q:'Enrichment trong pipeline tri thức gồm những gì?',o:['Auto-tagging (phân loại), tóm tắt phân cấp, bổ sung metadata','Xoá tài liệu','Nén ảnh','Dịch máy toàn bộ'],e:'Giúp truy xuất và lọc tốt hơn.'},
+{t:'T17',q:'“Compilation pipeline” tạo ra gì từ tài liệu thô?',o:['Gói tri thức (FAQ, wiki, playbook) đã giải quyết mâu thuẫn','Mã nhị phân','Model mới','Ảnh minh hoạ'],e:'Biên dịch tri thức trước thay vì để LLM tự xử lý mâu thuẫn lúc trả lời.'},
+{t:'T17',q:'Hai đoạn văn “sản phẩm A rất tốt” và “sản phẩm A rất tệ” có thể gây lỗi gì trong vector search?',o:['Embedding gần nhau nên bị lẫn dù ý nghĩa trái ngược','Không tìm được','Lỗi cú pháp','Không có vấn đề'],e:'Cùng chủ đề nên vector gần; cần thêm cấu trúc/metadata.'},
+{t:'T17',q:'Kết quả lab: GraphRAG so với flat RAG trên câu hỏi multi-hop?',o:['Độ chính xác tăng khoảng 20%','Giảm 50%','Không đổi','Tăng 200%'],e:'Dùng NetworkX hoặc Neo4j.'},
+
+// ================= T18 · Memory =================
+{t:'T18',q:'Mặc định, LLM có “nhớ” cuộc trò chuyện trước không?',o:['Không — LLM stateless, mọi trí nhớ phải được đưa lại vào context','Có, nhớ mãi mãi','Có, nhớ 24 giờ','Chỉ nhớ người dùng VIP'],e:'Ví von: context window = RAM, external store = disk.'},
+{t:'T18',q:'Bốn loại memory trong bài?',o:['Short-term, Long-term, Episodic, Semantic','Cache, RAM, ROM, Disk','Input, Output, Hidden, Cell','Public, Private, Shared, Global'],e:'Episodic lưu trải nghiệm (task, trajectory, kết quả, phản tư); semantic lưu tri thức.'},
+{t:'T18',q:'Episodic memory lưu gì?',o:['Các lần làm việc trước: nhiệm vụ, quỹ đạo, kết quả, bài học','Định nghĩa từ điển','API key','Trọng số model'],e:'Giúp agent rút kinh nghiệm từ lần trước.'},
+{t:'T18',q:'Kỹ thuật nào thuộc short-term memory?',o:['Buffer, summary, sliding window của hội thoại hiện tại','Vector DB toàn công ty','Fine-tuning','Knowledge graph'],e:'Quản lý context trong một phiên.'},
+{t:'T18',q:'Ngân sách token gợi ý dành cho memory trong context?',o:['Tối đa khoảng 20%','80%','100%','0%'],e:'Phần còn lại cho policy, tool, retrieval, câu hỏi…'},
+{t:'T18',q:'Vì sao cần TTL (thời gian hết hạn) cho long-term memory?',o:['Thông tin cũ có thể sai/lỗi thời; mỗi loại cần hạn khác nhau','Để tiết kiệm điện','Để tăng tốc GPU','Không cần'],e:'Vd sở thích 90 ngày, dữ kiện 30 ngày, phiên 7 ngày.'},
+{t:'T18',q:'“Right to be forgotten” đòi hỏi gì ở hệ thống memory?',o:['Xoá phải lan truyền tới mọi nơi lưu (vector DB, cache, bản tóm tắt…)','Chỉ xoá trong UI','Chỉ ẩn khỏi người dùng','Không cần làm gì'],e:'Privacy-by-design, opt-in.'},
+{t:'T18',q:'Memory theo người dùng cần đảm bảo điều gì?',o:['Cô lập theo user_id (namespace), không lẫn dữ liệu giữa người dùng','Chia sẻ chung để tiết kiệm','Công khai','Lưu trên trình duyệt'],e:'Rò rỉ memory giữa người dùng là lỗi bảo mật nghiêm trọng.'},
+{t:'T18',q:'Memory poisoning là gì?',o:['Kẻ tấn công cài thông tin độc vào memory để ảnh hưởng các phiên sau','Memory bị đầy','Memory bị xoá','Memory chạy chậm'],e:'Cần kiểm duyệt nội dung trước khi ghi và theo dõi nguồn gốc.'},
+{t:'T18',q:'Khi ghi memory, câu hỏi quan trọng là gì?',o:['Ghi gì, theo thẩm quyền của ai, và hợp nhất/thay thế/hết hạn thế nào','Ghi càng nhiều càng tốt','Chỉ ghi lỗi','Không cần quy tắc'],e:'Merge / replace / expire là ba quyết định cơ bản.'},
+{t:'T18',q:'Zep khác biệt ở điểm nào so với vector memory thông thường?',o:['Dùng temporal knowledge graph theo dõi sự thay đổi theo thời gian','Chỉ lưu file','Không dùng LLM','Chỉ lưu ảnh'],e:'Mem0 tập trung trích xuất và nén memory.'},
+{t:'T18',q:'Memory router làm gì?',o:['Quyết định truy xuất/ghi vào loại memory nào cho từng yêu cầu','Định tuyến mạng','Chọn GPU','Chọn model'],e:'Tránh nạp mọi memory vào mọi request.'},
+
+// ================= T19 · Synthetic data & trajectories =================
+{t:'T19',q:'Self-Instruct bắt đầu từ ~175 seed task và tạo ra?',o:['Khoảng 52K instruction do LLM tự sinh và lọc','175 task','1 triệu ảnh','Không tạo gì'],e:'Alpaca dùng cách tương tự với chi phí < $500.'},
+{t:'T19',q:'LIMA (1.000 ví dụ) gợi ý điều gì?',o:['Chất lượng dữ liệu alignment quan trọng hơn số lượng (superficial alignment)','Cần hàng triệu ví dụ','SFT vô dụng','Chỉ RLHF mới hiệu quả'],e:'Model học phần lớn kiến thức ở pre-training; SFT dạy định dạng/hành vi.'},
+{t:'T19',q:'Model collapse là gì?',o:['Huấn luyện lặp lại trên dữ liệu do model sinh làm mất dần phần đuôi phân phối, chất lượng suy giảm','Model bị xoá','Model quá lớn','GPU hỏng'],e:'Giải pháp: tích luỹ và giữ dữ liệu thật.'},
+{t:'T19',q:'Phương pháp “verifier-filtered” như STaR / Rejection sampling hoạt động thế nào?',o:['Sinh nhiều lời giải, chỉ giữ những lời giải được verifier xác nhận đúng để huấn luyện','Giữ mọi lời giải','Chỉ giữ lời giải sai','Không dùng verifier'],e:'Chất lượng dữ liệu phụ thuộc verifier.'},
+{t:'T19',q:'APIGen kiểm tra dữ liệu tool-use qua ba tầng nào?',o:['Format → Execution → Semantics','Train → Val → Test','Input → Output → Loss','Read → Write → Delete'],e:'Đúng định dạng, chạy được, và đúng ý nghĩa.'},
+{t:'T19',q:'RLVR là gì?',o:['Reinforcement Learning với phần thưởng kiểm chứng được (verifiable rewards)','Retrieval với vector','Rule-based learning','Red teaming tự động'],e:'Vd đáp án toán, unit test, JSON schema.'},
+{t:'T19',q:'Trong GRPO, nếu cả nhóm output đều đúng (hoặc đều sai) thì sao?',o:['Advantage bằng 0 → không có tín hiệu học','Advantage rất lớn','Model bị phạt','Tăng learning rate'],e:'DAPO thêm dynamic sampling để loại các nhóm này.'},
+{t:'T19',q:'Curriculum hiệu quả nên chọn bài ở vùng độ khó nào?',o:['Khoảng ~50% pass — không quá dễ, không quá khó','0% pass','100% pass','Ngẫu nhiên'],e:'Bài quá dễ/khó đều không cho tín hiệu học.'},
+{t:'T19',q:'Verifier quá lỏng gây hậu quả gì?',o:['Model học khai thác kẽ hở (reward hacking) thay vì học đúng','Model học chậm hơn','Không ảnh hưởng','Model tốt hơn'],e:'Cần ca âm để kiểm thử verifier.'},
+{t:'T19',q:'Khi chấm agent, nên chấm gì?',o:['Kết quả/trạng thái cuối (outcome) và invariant, không ép đúng một đường đi','Chỉ đúng y hệt đường đi mẫu','Độ dài câu trả lời','Số tool đã gọi'],e:'Nhiều đường đi khác nhau có thể cùng đúng.'},
+{t:'T19',q:'Nguyên tắc chia train/test cho dữ liệu trajectory để tránh rò rỉ?',o:['Chia theo họ tác vụ (task family/task ID), không chia theo dòng ngẫu nhiên','Chia ngẫu nhiên theo dòng','Dùng chung','Không cần chia'],e:'Các dòng cùng task giống nhau sẽ rò rỉ giữa train và test.'},
+{t:'T19',q:'Một rollout có thể tạo ra những loại dữ liệu huấn luyện nào?',o:['Bản ghi SFT, cặp DPO, và task cho RL','Chỉ ảnh','Chỉ log lỗi','Không dùng được'],e:'Tận dụng một rollout cho nhiều mục đích.'},
+{t:'T19',q:'Đặt temperature 0 và seed cố định có đảm bảo kết quả tái lập 100%?',o:['Không — vẫn có thể khác do tính toán song song/phần cứng','Có, luôn luôn','Chỉ với GPU','Chỉ với CPU'],e:'Cần log bằng chứng một lần rồi chấm lại trên log.'},
+{t:'T19',q:'Blueprint-first task generation (vd APIGen-MT) là gì?',o:['Thiết kế bản kế hoạch/kết quả đúng trước rồi mới sinh hội thoại/quỹ đạo khớp với nó','Sinh ngẫu nhiên rồi chấm','Copy dữ liệu thật','Không dùng LLM'],e:'Đảm bảo task có đáp án kiểm chứng được.'},
+
+// ================= T20 · Advanced agent eval & benchmarking =================
+{t:'T20',q:'Vì sao một con số điểm benchmark đơn lẻ dễ gây hiểu nhầm?',o:['Nó trộn lẫn ảnh hưởng của harness, user simulator, verifier và model','Vì luôn quá cao','Vì không có đơn vị','Vì benchmark luôn sai'],e:'Cần tách nguồn gây chênh lệch.'},
+{t:'T20',q:'Sanity check bắt buộc cho benchmark: Oracle agent và No-Op agent phải đạt bao nhiêu?',o:['Oracle 100%, No-Op 0%','Cả hai 50%','Oracle 0%, No-Op 100%','Không cần kiểm'],e:'No-Op đạt > 0% nghĩa là checker quá lỏng.'},
+{t:'T20',q:'Checker quá lỏng gây loại lỗi nào?',o:['False positive — chấm đúng cho bài làm sai','False negative','Timeout','Không lỗi'],e:'Checker quá chặt gây false negative.'},
+{t:'T20',q:'Khi audit trajectory, nên ưu tiên xem ca nào trước?',o:['Ca fail và các ca pass đáng ngờ','Chỉ ca pass','Ca ngẫu nhiên','Ca ngắn nhất'],e:'Pass đáng ngờ có thể là reward hacking.'},
+{t:'T20',q:'Năm nhãn audit gồm?',o:['Valid, Ambiguous-Instruction, Checker-Bug, Simulator-Error, Env-Flaky','Pass, Fail, Skip, Error, Timeout','Easy, Medium, Hard, Expert, Impossible','A, B, C, D, F'],e:'Sau đó quyết định keep / exclude / patch.'},
+{t:'T20',q:'τ-bench chấm agent bằng cách nào?',o:['So trạng thái database cuối (hash) với trạng thái mong đợi','Đếm số câu trả lời','LLM judge cảm tính','Thời gian chạy'],e:'Môi trường gồm policy, API miền, DB thay đổi được và user simulator.'},
+{t:'T20',q:'SWE-bench dùng “dual gate” nào?',o:['Fail-to-pass (test lỗi phải pass) và pass-to-pass (test cũ vẫn pass)','Build và deploy','Lint và format','Unit và UI test'],e:'Sửa lỗi mà không làm hỏng chức năng cũ.'},
+{t:'T20',q:'Vì sao phải pin version (SHA) cho benchmark, harness, simulator?',o:['Tránh “latest” thay đổi âm thầm làm kết quả không so sánh được','Để chạy nhanh hơn','Để tiết kiệm token','Không cần'],e:'4 lớp eval stack: benchmark snapshot, harness, user simulator, model.'},
+{t:'T20',q:'OFAT gap attribution là gì?',o:['Đổi từng yếu tố một (harness → simulator → model) để đo đóng góp của mỗi yếu tố vào chênh lệch','Đổi mọi thứ cùng lúc','Chỉ đổi model','Chạy một lần'],e:'Vẽ waterfall; lưu ý có thể có interaction effects.'},
+{t:'T20',q:'n = 5 lần chạy, c = 4 lần đúng. Ước lượng không chệch pass^2 bằng?',o:['0,6','0,8','0,64','0,4'],e:'pass^k = C(c,k)/C(n,k) = C(4,2)/C(5,2) = 6/10.'},
+{t:'T20',q:'Cũng n = 5, c = 4: pass^4 bằng?',o:['0,2','0,8','0,41','0'],e:'C(4,4)/C(5,4) = 1/5.'},
+{t:'T20',q:'“Small-N trap” nghĩa là gì?',o:['Với ít mẫu (vd N=50), chênh lệch vài % có thể chỉ là nhiễu do CI rất rộng','Model nhỏ luôn kém','Ít token thì tốt','N nhỏ thì chính xác hơn'],e:'N=50, CI có thể ±14%.'},
+{t:'T20',q:'McNemar test dùng thông tin nào?',o:['Các cặp bất đồng (b: A đúng B sai; c: A sai B đúng)','Tổng số ca đúng','Thời gian chạy','Số token'],e:'Các ca cả hai cùng đúng/cùng sai không mang thông tin so sánh.'},
+{t:'T20',q:'Kiến trúc 3 slice dữ liệu eval?',o:['Calibration (mở) – Dev (lặp cải tiến) – Sealed test (kín)','Train – Train – Train','Chỉ một tập test','Public – Public – Public'],e:'Sealed test chỉ mở để báo cáo cuối.'},
+{t:'T20',q:'Lỗi do hạ tầng (infra flaky) mà lại sửa bằng cách đổi prompt là sai lầm gì?',o:['Sửa sai chỗ — phân loại lỗi MECE trước, lỗi infra phải sửa ở infra','Đúng quy trình','Tiết kiệm chi phí','Không ảnh hưởng'],e:'Ưu tiên theo tần suất × đòn bẩy sửa.'},
+{t:'T20',q:'Cost per solved task được tính thế nào?',o:['Chi phí mỗi lần chạy / pass rate','Chi phí × pass rate','Tổng token','Giá model'],e:'Model rẻ nhưng pass thấp có thể đắt hơn mỗi task giải được.'},
+{t:'T20',q:'“Leaderboard theatre” là gì?',o:['Tối ưu để đẹp bảng xếp hạng mà không cải thiện thật (Goodhart)','Trình diễn demo','Một loại benchmark','Dashboard'],e:'Khi metric thành mục tiêu, nó không còn là thước đo tốt.'},
+
+// ================= T21 · Post-training I: SFT & LoRA =================
+{t:'T21',q:'Ba giai đoạn huấn luyện LLM được ví như đào tạo nhân viên mới là?',o:['Pretraining, SFT, RL','Train, Test, Deploy','Prompt, RAG, Agent','Tokenize, Embed, Decode'],e:'Pretraining chiếm gần như toàn bộ compute; post-training rất nhỏ.'},
+{t:'T21',q:'Trong SFT, loss thường chỉ tính trên phần nào?',o:['Token của assistant (dùng loss mask)','Toàn bộ chuỗi','Chỉ system prompt','Chỉ token của user'],e:'Không dạy model “viết” lời user hay tool result.'},
+{t:'T21',q:'SFT phù hợp để dạy model điều gì?',o:['Định dạng, hợp đồng đầu ra, thói quen hành vi','Dữ kiện thay đổi hằng ngày (giá, tồn kho)','Kiến thức mới hoàn toàn','Mật khẩu'],e:'Dữ kiện hay đổi nên đọc từ database/RAG.'},
+{t:'T21',q:'Trước khi fine-tune, nên làm gì?',o:['Thử hết “bậc thang prompting” (prompt tốt, few-shot, many-shot) và so sánh công bằng trên cùng dev tasks','Fine-tune ngay','Bỏ eval','Chỉ dùng cảm nhận'],e:'Chỉ adapt khi thắng prompting mạnh nhất, tính cả cost/latency.'},
+{t:'T21',q:'Công thức LoRA?',o:['W giữ nguyên + (α/r)·B·A, chỉ huấn luyện A và B','W thay bằng A·B','Huấn luyện toàn bộ W','W × α'],e:'B khởi tạo bằng 0 để ban đầu không thay đổi model.'},
+{t:'T21',q:'Số tham số LoRA thêm vào một ma trận d_in × d_out với rank r?',o:['r · (d_in + d_out)','d_in · d_out','r²','r · d_in · d_out'],e:'Nhỏ hơn rất nhiều so với full fine-tune.'},
+{t:'T21',q:'Vì sao B được khởi tạo bằng 0 trong LoRA?',o:['Để lúc đầu B·A = 0, model bắt đầu y hệt model gốc','Để tăng tốc','Để giảm bộ nhớ','Ngẫu nhiên'],e:'Huấn luyện bắt đầu từ điểm an toàn.'},
+{t:'T21',q:'Full fine-tune tốn khoảng bao nhiêu byte bộ nhớ mỗi tham số (gồm optimizer state)?',o:['~16 byte/tham số','~1 byte','~2 byte','~100 byte'],e:'70B tham số → khoảng 1,12 TB.'},
+{t:'T21',q:'QLoRA khác LoRA ở điểm nào?',o:['Lượng tử hoá model gốc về 4-bit (NF4) rồi huấn luyện LoRA trên đó','Không dùng adapter','Huấn luyện toàn bộ model','Dùng 32-bit'],e:'Cho phép fine-tune model 65B trên GPU 48GB.'},
+{t:'T21',q:'“LoRA Without Regret” khuyến nghị gì?',o:['Áp LoRA cho mọi lớp (cả MLP), learning rate cao hơn full FT khoảng 10 lần','Chỉ áp cho attention','Learning rate thấp hơn 10 lần','Không dùng LoRA'],e:'LoRA học ít hơn nhưng cũng quên ít hơn.'},
+{t:'T21',q:'Train loss giảm đều có nghĩa model tốt hơn không?',o:['Chưa chắc — phải xem điểm pass trên dev set','Chắc chắn tốt hơn','Chắc chắn tệ hơn','Không liên quan'],e:'Lab: loss đẹp (0.000) nhưng model vẫn hỏng.'},
+{t:'T21',q:'Chat template mismatch gây ra lỗi gì?',o:['Lỗi im lặng: input lạ với model, chất lượng giảm mà không báo lỗi','Crash ngay','Tăng tốc','Không ảnh hưởng'],e:'Template (<|im_start|>, <|im_end|>) là một phần của input.'},
+{t:'T21',q:'File GGUF sau khi export chứa gì?',o:['Weights (đã merge), tokenizer, bản sao chat template','Chỉ adapter','Chỉ dataset','Chỉ log'],e:'Sau export phải chấm lại trên dev slice — “file export là model mới”.'},
+{t:'T21',q:'Checker lỏng khi lọc trajectory SFT gây hậu quả gì?',o:['Trajectory xấu lọt vào dữ liệu huấn luyện, model học hành vi sai','Model học nhanh hơn','Không ảnh hưởng','Giảm chi phí'],e:'Lab ví dụ: 16 trajectory xấu lọt vào.'},
+{t:'T21',q:'InstructGPT 1,3B được ưa chuộng hơn GPT-3 175B cho thấy điều gì?',o:['Post-training (căn chỉnh) quan trọng với trải nghiệm hơn chỉ tăng kích thước','Model nhỏ luôn tốt hơn','Kích thước không quan trọng','GPT-3 bị lỗi'],e:'Căn chỉnh làm model hữu ích hơn nhiều.'},
+
+// ================= T22 · Post-training II: RL =================
+{t:'T22',q:'Khác biệt về tín hiệu học giữa SFT và RL?',o:['SFT học từ đáp án mẫu; RL để model tự sinh rồi chấm điểm và tối ưu theo điểm','Giống nhau','RL cần đáp án mẫu cho mọi token','SFT không cần dữ liệu'],e:'Ví dụ 7+5: SFT dạy “12”; RL thưởng 1 cho “12”, 0 cho “13”.'},
+{t:'T22',q:'Trong RL cho LLM, “policy” là gì?',o:['Chính model: cho xác suất token kế tiếp từ trạng thái hiện tại','Luật công ty','Hàm loss','Bộ dữ liệu'],e:'State = prompt + tiền tố; action = token kế tiếp.'},
+{t:'T22',q:'Temperature thấp ảnh hưởng softmax thế nào?',o:['Làm phân phối tập trung hơn vào token có logit cao','Làm phân phối đều hơn','Không ảnh hưởng','Đảo ngược thứ tự'],e:'T lớn làm phân phối phẳng, đa dạng hơn.'},
+{t:'T22',q:'Vì sao dùng log-probability thay vì xác suất chuỗi?',o:['Đổi tích nhiều số nhỏ thành tổng, tránh underflow và dễ tính gradient','Để tăng xác suất','Vì bắt buộc bởi GPU','Để giảm token'],e:'log P(y) = Σ log π(y_t | …).'},
+{t:'T22',q:'Advantage được định nghĩa là gì?',o:['Return trừ baseline: dương nghĩa là tốt hơn dự kiến','Tổng phần thưởng','Xác suất token','Learning rate'],e:'Baseline 0,6, điểm 1 → +0,4; điểm 0 → −0,6.'},
+{t:'T22',q:'Critic trong PPO làm gì?',o:['Ước lượng giá trị kỳ vọng (value) của trạng thái để làm baseline','Sinh câu trả lời','Chấm đáp án đúng/sai','Lưu checkpoint'],e:'Critic là model phụ, tốn thêm tài nguyên.'},
+{t:'T22',q:'Clip trong PPO có tác dụng gì?',o:['Giới hạn mức cập nhật khi chính sách mới lệch quá xa chính sách cũ','Cắt bớt token','Giảm learning rate về 0','Xoá rollout'],e:'Tỷ số ρ bị kẹp trong [1−ε, 1+ε].'},
+{t:'T22',q:'Phạt KL so với reference model nhằm gì?',o:['Giữ model không trôi quá xa bản SFT, tránh hỏng ngôn ngữ/khai thác reward','Tăng tốc huấn luyện','Tăng entropy','Giảm số token'],e:'Clip chỉ so với batch gần nhất; KL giữ gần reference qua nhiều batch.'},
+{t:'T22',q:'RLHF kiểu PPO dùng bao nhiêu vai trò model?',o:['4: actor, reference, reward model, critic','1','2','10'],e:'Chi phí cao này thúc đẩy GRPO bỏ critic.'},
+{t:'T22',q:'Reward model trong RLHF học từ gì?',o:['Các cặp câu trả lời được người xếp hạng (Bradley–Terry)','Đáp án toán','Unit test','Log server'],e:'P(y+ ≻ y−) = σ(R(y+) − R(y−)).'},
+{t:'T22',q:'GRPO thay critic bằng cách nào?',o:['Sinh G đáp án cho cùng prompt, dùng trung bình (và độ lệch chuẩn) điểm của nhóm làm baseline','Bỏ hoàn toàn baseline','Dùng reward model lớn hơn','Dùng người chấm'],e:'Advantage = (r_i − mean)/std.'},
+{t:'T22',q:'Nhóm 4 đáp án có điểm (1, 0, 0, 1), std chia cho G. Advantage của các đáp án đúng?',o:['+1','+0,5','0','+2'],e:'mean = 0,5; std = 0,5 → (1 − 0,5)/0,5 = 1; đáp án sai −1.'},
+{t:'T22',q:'DAPO bổ sung “dynamic sampling” để giải quyết gì?',o:['Loại bỏ nhóm đồng điểm (toàn đúng/toàn sai) không mang tín hiệu','Tăng temperature','Bỏ verifier','Giảm số GPU'],e:'Các thay đổi khác: Clip-Higher, loss theo token, phạt độ dài mềm.'},
+{t:'T22',q:'Clip-Higher trong DAPO là gì?',o:['Nới biên trên của clip (ε_high 0,28 > ε_low 0,20) để token hiếm dễ tăng xác suất','Bỏ clip','Thu hẹp clip','Clip theo chuỗi'],e:'Chống entropy sụp.'},
+{t:'T22',q:'Ví dụ verifier cho tool call nên kiểm tra gì?',o:['JSON hợp lệ, đúng tên tool, đúng tham số và giá trị','Chỉ độ dài','Chỉ có dấu ngoặc','Chỉ tên tool'],e:'Cần ca âm: vd order_id đúng định dạng nhưng sai mã.'},
+{t:'T22',q:'Dấu hiệu reward hacking khi đọc log?',o:['Reward train tăng nhưng điểm dev/held-out giảm','Reward và dev cùng tăng','Loss giảm','Entropy ổn định'],e:'Đây là cổng fail khi chọn checkpoint.'},
+{t:'T22',q:'Hai dấu hiệu cảnh báo sớm khi chạy RL?',o:['Entropy sụp gần 0 và độ dài đầu ra chạm trần','Reward tăng nhẹ','Loss dao động','GPU nóng'],e:'Entropy thấp → các mẫu giống nhau → nhóm đồng điểm.'},
+{t:'T22',q:'Chi phí rollout mỗi bước: P prompt × G lượt × L_max token. Với 4 prompt × 8 lượt?',o:['32 completion mỗi bước','12','4','8'],e:'4 × 8 = 32 completion.'},
+{t:'T22',q:'pass@k ước lượng với n=4 mẫu, c=2 đúng. pass@1 bằng?',o:['0,5','0,25','1','0,75'],e:'pass@1 = c/n = 2/4.'},
+{t:'T22',q:'Quy tắc chọn checkpoint RL đúng đắn?',o:['Ghi ngưỡng trước, chọn trên dev bằng CI ghép cặp, mở held-out một lần để báo cáo','Chọn checkpoint reward train cao nhất','Chọn theo cảm nhận','Báo cáo trên tập train'],e:'Vd Base 0,42 → SFT 0,55 → RL 0,62 trên dev.'},
+{t:'T22',q:'Bảng tóm tắt: có hàm chấm tự động tin cậy (ground truth) thì nên dùng phương pháp nào?',o:['RLVR (RL với phần thưởng kiểm chứng)','SFT thuần','DPO','Không huấn luyện'],e:'Có đáp án mẫu → SFT; có cặp xếp hạng → DPO; có sở thích + rollout → RLHF.'}
+);
+</script>
+<script>(window.QB = window.QB || []).push(
+
+// ================= T23 · Self-improving agents =================
+{t:'T23',q:'Định nghĩa “self-improving” dùng trong bài?',o:['Hệ thống sửa một thành phần lưu lâu dài (persistent) của chính nó dựa trên kết quả thực thi, có kiểm chứng','Agent trả lời hay hơn trong cùng một phiên','Agent tự đổi tên','Agent tự tăng temperature'],e:'Thay đổi phải được lưu và có cổng kiểm chứng.'},
+{t:'T23',q:'So với sửa trọng số, sửa văn bản (prompt, skill, memory) có đặc điểm gì?',o:['Rẻ, nhanh, dễ đọc và rollback, nhưng không bổ sung năng lực model thiếu','Đắt và chậm','Cần model open-weight','Thêm năng lực mới cho model'],e:'Lỗi do thiếu năng lực thì phải cập nhật trọng số hoặc lai.'},
+{t:'T23',q:'Vòng cải thiện cơ bản gồm các bước nào?',o:['Chạy → thu trace → chấm → đề xuất diff → kiểm chứng trên tác vụ độc lập → lưu hoặc từ chối','Chạy → deploy ngay','Đề xuất → deploy → chạy','Sửa prompt ngẫu nhiên'],e:'Lưu phiên bản vào registry để có thể rollback.'},
+{t:'T23',q:'Vì sao tác vụ dùng để TÌM bản sửa không được dùng để XÁC NHẬN nó?',o:['Proposer đã thấy lỗi đó, nên bản sửa dễ đạt trên chính tập đó (overfit)','Vì tốn chi phí','Vì không có dữ liệu','Không có lý do'],e:'Tách dev / validation / held-out theo nguồn sinh tác vụ.'},
+{t:'T23',q:'Bảng so cặp 60 tác vụ: v0 pass/v1 pass 34, v0 pass/v1 fail 4, v0 fail/v1 pass 10, cả hai fail 12. v1 sửa được và làm hỏng bao nhiêu?',o:['Sửa 10, làm hỏng 4 (38/60 → 44/60)','Sửa 34, hỏng 12','Sửa 4, hỏng 10','Sửa 12, hỏng 34'],e:'CI 95% vẫn có thể chứa 0 → chưa đủ kết luận.'},
+{t:'T23',q:'Winner’s curse trong tối ưu prompt là gì?',o:['Thử nhiều phiên bản rồi chọn bản điểm cao nhất trên cùng tập chọn sẽ phóng đại mức tăng thật','Bản thắng luôn tệ nhất','Chi phí tăng khi thắng','Model bị nguyền'],e:'Phải đo lại trên held-out.'},
+{t:'T23',q:'Vì sao phải khoá ngưỡng chấp nhận TRƯỚC khi xem kết quả bản ứng viên?',o:['Tránh điều chỉnh ngưỡng theo kết quả (dời cột gôn)','Để nhanh hơn','Để tiết kiệm token','Do luật'],e:'Giống chọn checkpoint ở Day 22.'},
+{t:'T23',q:'Một lần chạy duy nhất có đủ để thấy mức tăng 2 điểm % không?',o:['Không — pass@1 dao động vài điểm giữa các lần chạy; cần nhiều seed và so cặp','Có, luôn đủ','Có nếu temperature 0','Chỉ với model lớn'],e:'Biến động giữa các lần chạy ~2–6 điểm %.'},
+{t:'T23',q:'GEPA là gì?',o:['Bộ tối ưu prompt của DSPy, dùng phản tư (reflection) trên lý do thất bại và giữ các bản mạnh theo từng nhóm tác vụ (Pareto)','Một thuật toán RL trên trọng số','Một vector DB','Một benchmark'],e:'So với GRPO: hơn ở trung bình nhiều tác vụ nhưng thua ở AIME.'},
+{t:'T23',q:'Rủi ro của bộ nhớ (memory) lưu bài học?',o:['Bài học cũ có thể sai khi môi trường thay đổi (vd repo đổi test runner)','Không có rủi ro','Làm model chậm','Làm mất trọng số'],e:'Bài học cần nguồn gốc, người duyệt và cơ chế hết hạn.'},
+{t:'T23',q:'ACE khác GEPA ở điểm nào?',o:['ACE cập nhật từng mục nhỏ của playbook (generator–reflector–curator); GEPA viết lại prompt','Giống nhau','ACE cập nhật trọng số','GEPA dùng playbook'],e:'Thay đổi nhỏ (delta) tránh mất thông tin cũ.'},
+{t:'T23',q:'SkillsBench cho thấy gì về skill do agent tự viết không qua kiểm chứng?',o:['Có thể làm giảm kết quả, trong khi skill được tuyển chọn làm tăng','Luôn tăng kết quả','Không ảnh hưởng','Tăng gấp đôi'],e:'Voyager chỉ lưu skill đã chạy thành công.'},
+{t:'T23',q:'Workflow và harness khác nhau thế nào?',o:['Workflow là thứ tự bước/điều kiện rẽ nhánh; harness là chương trình điều phối vòng gọi model, tool, ngữ cảnh','Giống nhau','Harness là prompt','Workflow là trọng số'],e:'Harness cũng là mã nên agent có thể đề xuất sửa (trong sandbox).'},
+{t:'T23',q:'Darwin Gödel Machine (DGM) làm gì?',o:['Cho agent tự sửa mã nguồn của chính nó, giữ archive nhiều nhánh và chấm trên benchmark','Huấn luyện model từ đầu','Tối ưu prompt','Nén model'],e:'SICA sửa tuần tự một repo, có overseer theo dõi.'},
+{t:'T23',q:'Rủi ro khi bộ đề xuất có quyền ghi vào bộ đánh giá?',o:['Có thể xoá test case khó để điểm tăng giả tạo (reward hacking)','Không rủi ro','Đánh giá nhanh hơn','Tiết kiệm chi phí'],e:'Chỉ tiến trình độc lập có quyền chấm và phát hành.'},
+{t:'T23',q:'Vì sao memory và skill lưu lâu dài là bề mặt tấn công?',o:['Kẻ tấn công chỉ cần chèn một lần, nội dung độc sẽ được nạp lại ở mọi phiên sau','Vì tốn dung lượng','Vì chậm','Không phải'],e:'Vd SkillPoison đạt tỷ lệ tấn công rất cao.'},
+{t:'T23',q:'Ví dụ drift: tỷ lệ đạt 94 → 91 → 84 → 79% qua 4 tuần, ngưỡng cảnh báo 85%. Nên làm gì?',o:['Kích hoạt kiểm tra và rollback cả phiên bản lẫn trạng thái về bản ổn định','Bỏ qua','Hạ ngưỡng xuống 75%','Xoá log'],e:'Phải diễn tập rollback trước.'},
+{t:'T23',q:'Thứ tự can thiệp nên thử khi cải thiện agent?',o:['Từ rẻ, dễ hoàn tác (prompt, memory) → skill/harness → trọng số','Trọng số trước tiên','Ngẫu nhiên','Chỉ đổi model'],e:'Chọn đối tượng sửa theo loại lỗi và cổng kiểm chứng.'},
+{t:'T23',q:'Trong Claude Code, hook PostToolUse trả exit code 2 có ý nghĩa gì?',o:['Báo kiểm tra không đạt, đưa phản hồi lại cho agent','Thành công','Tắt Claude Code','Không có ý nghĩa'],e:'Vd chạy smoke test sau mỗi lần sửa file.'},
+
+// ================= T24 · MCP, A2A, AG-UI, AI Gateway =================
+{t:'T24',q:'Bốn kiểu kết nối của agent application và chuẩn tương ứng?',o:['Agent↔User: AG-UI; Agent↔Tool: MCP; Agent↔Agent: A2A; Agent↔LLM: AI Gateway','Tất cả đều dùng MCP','User↔Tool: A2A','Agent↔LLM: AG-UI'],e:'Mỗi lớp chuẩn hoá một loại giao tiếp.'},
+{t:'T24',q:'Tình huống: duyệt kế hoạch điều xe, mất kết nối, client gửi lại → điều hai xe. Giải pháp?',o:['Idempotency key do client tạo, server tra sổ chống trùng và trả lại kết quả đã lưu','Tắt nút gửi lại','Tăng timeout','Để model tự quyết'],e:'Timeout nghĩa là “chưa biết”, không phải “đã hỏng”.'},
+{t:'T24',q:'Ai nên tạo idempotency key cho thao tác điều xe?',o:['Client/ứng dụng (code), không phải model','LLM tự sinh','Người dùng tự gõ','Nhà cung cấp API'],e:'Model không đáng tin để giữ khoá nhất quán.'},
+{t:'T24',q:'AG-UI là gì?',o:['Giao thức dựa trên event chuẩn hoá cách agent kết nối với giao diện người dùng','Thư viện UI React','Chuẩn agent↔agent','Một LLM'],e:'Agent stream token, gọi tool, cập nhật state, dừng chờ duyệt…'},
+{t:'T24',q:'StateSnapshot và StateDelta trong AG-UI?',o:['Snapshot là toàn bộ trạng thái; Delta là bản vá JSON Patch cho phần thay đổi','Giống nhau','Delta là toàn bộ','Snapshot chỉ là log'],e:'Kiểm phiên bản trước khi áp vá; lệch thì xin snapshot mới.'},
+{t:'T24',q:'Khi nào chọn MCP Apps thay vì AG-UI?',o:['Khi muốn hiển thị UI ngay trong app của host (Claude, ChatGPT, VS Code) thay vì app của mình','Khi tự sở hữu frontend','Khi không cần UI','Khi gọi agent khác'],e:'AG-UI: bạn sở hữu app và LLM; MCP Apps: host sở hữu giao diện và LLM.'},
+{t:'T24',q:'Kiến trúc MCP gồm?',o:['Host chứa nhiều client; mỗi client kết nối 1:1 với một server qua JSON-RPC 2.0','Một server chung cho mọi host','Client gọi trực tiếp LLM','Server điều khiển host'],e:'Vd host là Claude Desktop, Cursor, hoặc app của bạn.'},
+{t:'T24',q:'Trong MCP, ai điều khiển việc dùng tool / resource / prompt?',o:['Tool: model tự gọi; Resource: ứng dụng đưa vào; Prompt: người dùng chọn','Tất cả do model','Tất cả do người dùng','Tất cả do server'],e:'Phân biệt quyền điều khiển giúp thiết kế đúng.'},
+{t:'T24',q:'Annotation destructiveHint=True trên tool có đủ để bảo vệ không?',o:['Không — chú thích chỉ là gợi ý; vẫn phải kiểm quyền và hỏi người duyệt ở phía code','Có, đủ hoàn toàn','Có nếu dùng HTTPS','Không cần bảo vệ'],e:'Tool chỉ đọc vẫn phải kiểm quyền truy cập dữ liệu.'},
+{t:'T24',q:'Khi MCP server chuyển từ stdio sang Streamable HTTP, cần thêm gì?',o:['Xác thực (OAuth), gateway, tách scope đọc/ghi — vì nó thành API dùng chung','Không cần gì','Chỉ đổi cổng','Bỏ log'],e:'stdio: một máy, một người; HTTP: phạm vi tổ chức.'},
+{t:'T24',q:'Thực hành tốt khi viết description cho tool MCP?',o:['Ghi rõ làm gì và “Use this when…”; output gọn, payload lớn để ở resource','Viết càng ngắn càng tốt','Không cần mô tả','Trả toàn bộ dữ liệu trong output'],e:'Nên test bằng MCP Inspector trước khi dùng.'},
+{t:'T24',q:'AgentCard trong A2A là gì?',o:['File JSON công khai (/.well-known/agent-card.json) mô tả agent là ai, gọi ở đâu, có skill gì, xác thực thế nào','Thẻ nhân viên','API key','Log hội thoại'],e:'Đọc AgentCard trước khi giao việc.'},
+{t:'T24',q:'Vòng đời task trong A2A có thể gồm những trạng thái nào?',o:['submitted → working → input-required → working → completed','start → end','open → closed','draft → published'],e:'input-required khi agent kia cần hỏi thêm thông tin.'},
+{t:'T24',q:'Nhận cập nhật task trong A2A: khi nào dùng push notification thay vì streaming?',o:['Việc kéo dài, không ai ngồi chờ trên màn hình','Việc ngắn, người dùng đang chờ','Không bao giờ','Luôn luôn'],e:'Streaming như gọi điện; push như nhắn tin báo khi xong.'},
+{t:'T24',q:'Chức năng nào KHÔNG phải của AI Gateway?',o:['Huấn luyện lại model','Xác thực, virtual key','Routing và fallback giữa provider','Rate limit, ngân sách, cache, log chi phí'],e:'Gateway là một cổng chung trước các LLM provider.'},
+{t:'T24',q:'Model chính lỗi khi đã stream được nửa câu trả lời. Có nên tự động chuyển model dự phòng?',o:['Không nên mặc định — người dùng đã thấy nửa câu; cần xử lý riêng (báo lỗi/thử lại rõ ràng)','Luôn chuyển ngay','Ghép tiếp câu từ model khác','Bỏ qua lỗi'],e:'Fallback an toàn khi chưa hiện chữ nào.'},
+{t:'T24',q:'Câu tóm tắt quan trọng nhất của buổi MCP/A2A?',o:['Mạng sẽ đứt, nên hành động quan trọng phải gửi lại được mà không bị thực hiện hai lần','Luôn dùng model lớn nhất','Không cần auth','UI quan trọng nhất'],e:'Chống trùng ở server; huỷ chỉ là yêu cầu.'},
+
+// ================= T25 · Vision model & agent =================
+{t:'T25',q:'VLM “nhìn” ảnh như thế nào?',o:['Chia ảnh thành patch, mã hoá thành visual token rồi đưa vào LLM','Đọc từng pixel một','Chuyển ảnh thành văn bản OCR rồi đọc','Không nhìn ảnh'],e:'Vision encoder (ViT/SigLIP) → projector → LLM.'},
+{t:'T25',q:'Ba khối kiến trúc của VLM?',o:['Vision encoder → Multimodal projector (adapter) → LLM','CNN → RNN → CRF','OCR → Regex → DB','Encoder → Decoder → Critic'],e:'Projector dịch vector ảnh sang không gian token của LLM.'},
+{t:'T25',q:'Vì sao VLM hay sai việc “dễ” như đọc chữ nhỏ hoặc đếm vật?',o:['Ảnh bị nén/resize làm mất chi tiết; đường cắt patch chia đôi vật thể','Vì model lười','Vì thiếu GPU','Vì ảnh màu'],e:'Thêm: ưu tiên kiến thức ngôn ngữ (language prior) hơn bằng chứng ảnh.'},
+{t:'T25',q:'Dynamic tiling (AnyRes) xử lý ảnh độ phân giải cao thế nào?',o:['Giữ một ảnh thu nhỏ toàn cảnh + cắt ảnh gốc thành nhiều tile nét cao','Ép ảnh về 336×336','Chỉ đọc góc trên trái','Bỏ ảnh'],e:'Tốn nhiều visual token hơn nhưng đọc chi tiết tốt.'},
+{t:'T25',q:'Chế độ detail “low” của API phù hợp với tác vụ nào?',o:['Phân loại ảnh, routing, kiểm tra ảnh mờ (~85–256 token)','Đọc hoá đơn chi tiết','Đọc chữ siêu nhỏ','Đọc bảng dày đặc'],e:'Độ phân giải là ngân sách: high tốn ~700–2.000+ token/ảnh.'},
+{t:'T25',q:'Hồ sơ 5 trang, mỗi trang ~1.200 visual token. Input ảnh khoảng bao nhiêu token?',o:['~6.000 token (chưa tính prompt, schema, vòng zoom)','~1.200','~240','~60.000'],e:'5 × 1.200 = 6.000; cộng thêm phần khác ≈ 10.000.'},
+{t:'T25',q:'Ưu điểm của OCR-free (native VLM) so với OCR + LLM?',o:['Giữ được tín hiệu thị giác: dấu mộc, checkbox, bố cục, màu sắc, biểu đồ','Đọc văn bản dày đặc tốt hơn OCR chuyên dụng','Toạ độ chính xác hơn','Rẻ hơn luôn'],e:'Văn bản rất dày hoặc cần toạ độ chính xác: kết hợp OCR (hybrid).'},
+{t:'T25',q:'“Đọc đúng chữ ≠ khoanh đúng vị trí” nghĩa là?',o:['VLM có thể trích xuất đúng nội dung nhưng bounding box lệch (IoU thấp)','VLM luôn khoanh đúng','OCR luôn sai','Không liên quan'],e:'Giải pháp: OCR-anchored grounding (VLM chọn box từ OCR).'},
+{t:'T25',q:'Nguyên tắc Evidence-First?',o:['Xác định vùng bằng chứng → trích dữ kiện từ vùng đó → mới ra quyết định','Ra quyết định trước rồi tìm bằng chứng','Không cần bằng chứng','Chỉ cần confidence cao'],e:'Ép model xuất evidence_box trước claim_decision.'},
+{t:'T25',q:'Lỗi phổ biến nhất khiến IoU về 0 dù model đoán đúng vùng?',o:['Nhầm thứ tự trục toạ độ: [ymin, xmin, ymax, xmax] vs [xmin, ymin, xmax, ymax]','Ảnh quá sáng','Dùng tiếng Việt','Thiếu GPU'],e:'Gemini và nhiều VLM dùng y trước; OpenCV/COCO dùng x trước.'},
+{t:'T25',q:'Vì sao nên dùng toạ độ chuẩn hoá (0–1000) thay vì pixel?',o:['Không phụ thuộc kích thước ảnh khi resize ở các bước khác nhau','Vì đẹp hơn','Vì nhanh hơn','Vì bắt buộc'],e:'Nhớ quy đổi lại theo width/height gốc khi vẽ.'},
+{t:'T25',q:'Set-of-Mark (SoM) prompting là gì?',o:['Detector/OCR khoanh sẵn vùng ứng viên có số [1],[2]…, VLM chỉ cần chọn ID','VLM tự sinh toạ độ','Đánh dấu ảnh bản quyền','Một loại watermark'],e:'Biến bài toán sinh toạ độ thành bài toán chọn.'},
+{t:'T25',q:'Khi crop và zoom, toạ độ box trên ảnh crop quy đổi về ảnh gốc thế nào?',o:['x_gốc = crop_offset_x + x_crop (tương tự với y, có tính tỷ lệ nếu đã resize)','x_gốc = x_crop','x_gốc = x_crop × 2','Không cần quy đổi'],e:'Quên remap là nguồn lỗi lệch box phổ biến.'},
+{t:'T25',q:'Với biểu đồ, kỹ thuật “de-render” khuyến nghị gì?',o:['Trích biểu đồ thành bảng dữ liệu trước, rồi dùng code (Python) để tính toán','Hỏi thẳng VLM câu hỏi phân tích','Bỏ qua biểu đồ','Chụp lại ảnh nét hơn'],e:'Đừng để VLM tự làm toán trên số đọc từ ảnh.'},
+{t:'T25',q:'Bẫy “dual-axis” trên biểu đồ là gì?',o:['VLM đọc giá trị của đường theo nhầm trục Y bên kia','Biểu đồ có hai màu','Biểu đồ quá nhỏ','Thiếu tiêu đề'],e:'Các bẫy khác: stacked bar, thiếu data label, trục không bắt đầu từ 0.'},
+{t:'T25',q:'DPI khuyến nghị khi render PDF sang ảnh cho VLM?',o:['150–200 DPI','30 DPI','600 DPI trở lên','Không quan trọng'],e:'300+ DPI hiếm khi tăng độ chính xác nhưng tăng latency.'},
+{t:'T25',q:'Với video ngắn, vấn đề lớn khi đưa mọi frame vào VLM?',o:['Bùng nổ token (30s × 30 FPS = 900 frame) → cần frame sampling','Video không có âm thanh','VLM không đọc được video','Không vấn đề'],e:'Uniform sampling 0,5–1 FPS hoặc lấy mẫu theo thay đổi cảnh.'},
+{t:'T25',q:'IoU (Intersection over Union) được tính thế nào?',o:['Diện tích phần giao / diện tích phần hợp của box dự đoán và box chuẩn','Diện tích box dự đoán / ảnh','Khoảng cách tâm hai box','Số box đúng / tổng box'],e:'Ngưỡng phổ biến 0,5; khắt khe hơn 0,75.'},
+{t:'T25',q:'Agent đạt 92% decision accuracy nhưng chỉ 64% đúng cả bằng chứng. 28% còn lại là gì?',o:['“Right decision / wrong evidence” — đúng nhờ may, nguy hiểm khi audit','Hoàn toàn tốt','Lỗi mạng','Ca abstain'],e:'Vì vậy dùng Joint Pass = decision đúng AND IoU ≥ 0,5 làm launch gate.'},
+{t:'T25',q:'Coverage trong selective prediction là gì?',o:['Tỷ lệ ca agent tự ra quyết định = 1 − abstention rate','Tỷ lệ ca đúng','Số ảnh xử lý được','Tỷ lệ ảnh nét'],e:'Selective accuracy = độ chính xác trên các ca không abstain.'},
+{t:'T25',q:'Agent abstain trên 50% số ca là dấu hiệu gì?',o:['Over-abstention — prompt quá “doạ”, giảm giá trị tự động hoá','Hoạt động lý tưởng','Under-abstention','Lỗi mạng'],e:'Abstain ~0% (under-abstention) cũng nguy hiểm vì đoán bừa.'},
+{t:'T25',q:'Image-borne prompt injection là gì?',o:['Lệnh độc hại giấu trong ảnh (chữ nhỏ, chữ mờ, nhãn dán) mà VLM đọc như chỉ dẫn','Ảnh bị virus','Ảnh quá lớn','Ảnh sai định dạng'],e:'Guardrail chỉ lọc text prompt không bắt được.'},
+{t:'T25',q:'Lớp phòng thủ đầu tiên với image injection?',o:['Zero-trust prompting: mọi chữ trong ảnh chỉ là DỮ LIỆU, không phải chỉ thị','Tăng độ phân giải','Bỏ system prompt','Tin chữ “ĐÃ DUYỆT” trên ảnh'],e:'Kết hợp sanitization, kiểm tra output và HITL.'},
+{t:'T25',q:'Golden dataset cho vision eval nên phân tầng thế nào?',o:['~60% ca chuẩn, ~20% ảnh xấu (abstention), ~20% ca khó & injection','100% ảnh đẹp','Ngẫu nhiên','Chỉ ca injection'],e:'Quy mô khởi điểm 50–100 mẫu có nhãn box.'},
+
+// ================= T26 · Voice agent =================
+{t:'T26',q:'Pipeline cascaded của voice agent?',o:['VAD → STT → LLM → TTS','TTS → LLM → STT','LLM → VAD','STT → TTS'],e:'Dễ debug, tool calling ổn định nhưng tốn latency qua nhiều khâu.'},
+{t:'T26',q:'Speech-to-speech khác cascaded thế nào?',o:['Một model xử lý trực tiếp audio token vào → audio token ra; latency thấp, giữ cảm xúc nhưng khó debug/tool calling','Giống nhau','Chậm hơn nhiều','Không dùng model'],e:'Half-cascade: audio encoder + LLM → TTS.'},
+{t:'T26',q:'VAD khác turn detection (end-of-turn) thế nào?',o:['VAD: có tiếng người không; turn detection: người dùng đã nói xong lượt chưa','Giống nhau','VAD chuyển giọng thành chữ','Turn detection khử ồn'],e:'Người dừng ngắt nghỉ giữa câu không có nghĩa là nói xong.'},
+{t:'T26',q:'Ngân sách latency voice-to-voice mục tiêu?',o:['Dưới khoảng 800 ms','5 giây','Dưới 10 ms','Không quan trọng'],e:'>1,5s người dùng thấy “máy đơ” và nói lại.'},
+{t:'T26',q:'Khâu nào thường tốn latency nhất trong voice agent?',o:['Endpointing (đoán người dùng nói xong)','LLM','TTS','Mạng'],e:'Điều chỉnh min_silence_ms đánh đổi trực tiếp với latency.'},
+{t:'T26',q:'Barge-in xảy ra, agent nên làm gì?',o:['Dừng phát ngay, huỷ TTS đang sinh, chỉ giữ trong lịch sử phần agent đã thực sự nói','Nói tiếp hết câu','Tắt cuộc gọi','Tăng âm lượng'],e:'Lịch sử phải phản ánh đúng những gì người dùng đã nghe.'},
+{t:'T26',q:'Khi tool chạy lâu hơn ~1 giây, nên làm gì?',o:['Nói câu đệm (filler) như “Dạ, anh chờ em kiểm tra chút ạ”','Im lặng chờ','Cúp máy','Đọc to JSON'],e:'Im lặng khiến người dùng tưởng rớt cuộc gọi.'},
+{t:'T26',q:'Chuẩn hoá văn bản trước TTS tiếng Việt cần làm gì với “15/3 lúc 14h30” và “500k”?',o:['Đổi thành “ngày mười lăm tháng ba, hai giờ rưỡi chiều” và “năm trăm nghìn”','Giữ nguyên','Đọc từng ký tự','Xoá đi'],e:'Từ mượn tiếng Anh cũng cần phiên âm (G2P song ngữ).'},
+{t:'T26',q:'Thông tin quan trọng (số điện thoại, mã đơn) nên đọc thế nào?',o:['Chậm, chia nhóm, và xác nhận lại với người dùng','Đọc thật nhanh','Không đọc','Đọc một lần không xác nhận'],e:'Slot tiếng Việt cần chuẩn hoá và confirm.'},
+{t:'T26',q:'Vì sao STT thường có WER cao hơn với giọng miền Trung?',o:['Dữ liệu huấn luyện chủ yếu giọng Bắc; phương ngữ và thanh điệu khác','Giọng Trung nói nhanh hơn','Micro kém hơn','Không đúng'],e:'Ví dụ PhoWhisper-base: Bắc ~15%, Nam ~17,9%, Trung ~24,2%.'},
+{t:'T26',q:'Hotword boosting / contextual biasing trong STT dùng để làm gì?',o:['Tăng khả năng nhận đúng tên riêng, từ khoá (vd “Vinmec Times City”)','Giảm âm lượng','Khử tiếng vang','Dịch sang tiếng Anh'],e:'Cung cấp danh sách tên riêng làm ngữ cảnh.'},
+{t:'T26',q:'Agent tự ngắt lời chính nó. Nguyên nhân thường gặp?',o:['Tiếng loa của máy vọng vào mic (echo) → cần AEC, tai nghe, nâng ngưỡng VAD khi agent nói','LLM quá chậm','STT quá tốt','Mạng nhanh'],e:'Echo Cancellation xoá tiếng loa vọng vào mic.'},
+{t:'T26',q:'Cuộc gọi qua số điện thoại khác gọi trên web thế nào về chất âm?',o:['Điện thoại thường 8 kHz (đục, dễ nghe sai); web 48 kHz rõ hơn','Giống nhau','Điện thoại rõ hơn','Web không có âm'],e:'Telephony đi qua nhà mạng và SIP trunk.'},
+{t:'T26',q:'Speaker diarization làm gì?',o:['Gắn nhãn “ai nói lúc nào” (A/B) theo thời gian','Tách hai giọng thành hai file','Khử ồn','Chuyển chữ thành giọng'],e:'Speaker isolation thì chỉ giữ giọng người dùng.'},
+{t:'T26',q:'Cascaded voice agent dễ bị injection qua đâu?',o:['Lời nói (hoặc âm thanh nền như TV) được STT chép thành văn bản rồi đưa vào LLM','Chỉ qua bàn phím','Không thể bị','Chỉ qua ảnh'],e:'Không phải tiếng nào cũng là lệnh; cần xác định ai đang nói với bot.'},
+{t:'T26',q:'Metric đánh giá voice agent ở cấp model?',o:['WER/CER, MOS/UTMOS, speaker similarity','Tỷ lệ chuyển người thật','CSAT','Doanh thu'],e:'System-level: latency p50/p95, barge-in sai; Task-level: tỷ lệ hoàn thành, CSAT.'},
+{t:'T26',q:'Transport được khuyên dùng cho voice agent trên web?',o:['WebRTC','FTP','SMTP','HTTP polling'],e:'Framework: Pipecat, LiveKit Agents.'},
+
+// ================= T27 · Browser & Computer-use agents =================
+{t:'T27',q:'Phễu chọn kiến trúc khi cần tự động hoá một portal?',o:['Có API/MCP → dùng; không thì script cố định; chỉ khi cả hai không được mới dùng agent','Luôn dùng browser agent','Luôn dùng script','Luôn làm tay'],e:'Agent là lựa chọn cuối, không phải mặc định.'},
+{t:'T27',q:'Mỗi bước đúng 99%, tác vụ 100 bước. Tỷ lệ hoàn thành trọn vẹn khoảng?',o:['~37% (0,99^100)','99%','1%','90%'],e:'Lỗi cộng dồn: chuỗi càng dài càng dễ hỏng.'},
+{t:'T27',q:'Vì sao agent cần đọc pixel trong một số trường hợp?',o:['Có thông tin chỉ xuất hiện sau khi render (canvas, trạng thái “hết hàng” vẽ bằng CSS)','Vì DOM luôn sai','Vì pixel rẻ hơn','Vì không có DOM'],e:'Mỗi lớp (DOM, a11y tree, pixel…) chỉ thấy một phần trang.'},
+{t:'T27',q:'Browser use khác computer use ở điểm nào?',o:['Ra khỏi trình duyệt (desktop) agent mất DOM, chỉ còn accessibility tree của OS và pixel','Giống nhau','Computer use có DOM','Browser use không cần màn hình'],e:'Phạm vi computer use rộng hơn nên rủi ro lớn hơn.'},
+{t:'T27',q:'Screen-borne prompt injection là gì?',o:['Kẻ tấn công đặt chữ chứa lệnh ở chỗ agent sẽ đọc trên trang/màn hình','Virus trong màn hình','Màn hình bị vỡ','Lỗi font'],e:'Mọi chữ trên màn hình là dữ liệu, không phải lệnh.'},
+{t:'T27',q:'Vì sao “1% tấn công lọt” vẫn là rủi ro lớn?',o:['Qua nhiều lần chạy, xác suất bị lọt ít nhất một lần = 1 − 0,99ⁿ tăng nhanh','Vì 1% là rất lớn','Không phải rủi ro','Vì luật'],e:'Nên giới hạn quyền (blast radius) thay vì chỉ trông vào bộ lọc.'},
+{t:'T27',q:'Cách đúng để xử lý đăng nhập cho browser agent?',o:['Đăng nhập bằng code hoặc do người làm, dùng profile cô lập; không để model tự đoán/nhập mật khẩu','Dùng trình duyệt cá nhân có Gmail, ngân hàng','Cho model biết mật khẩu','Tắt xác thực'],e:'Agent chỉ giữ quyền của việc đang làm.'},
+{t:'T27',q:'Observation compression mang lại gì?',o:['Gửi ít nhưng đúng phần cần nhìn → ít token hơn, chính xác hơn (vd 27k → 6k token)','Tăng chi phí','Giảm độ chính xác','Không tác dụng'],e:'Ném cả trang cho model vừa tốn tiền vừa kém.'},
+{t:'T27',q:'Đòn bẩy mạnh nhất để agent trình duyệt ổn định trong production?',o:['Giảm số lần model phải tự quyết: phần ổn định chuyển thành code (Explore → Automate)','Dùng model lớn nhất','Tăng temperature','Thêm nhiều bước'],e:'Model chỉ giữ phần mơ hồ.'},
+{t:'T27',q:'Selective gate cho hành động của agent đi theo thứ tự nào?',o:['Code tất định trước → decision model nhỏ → con người cuối cùng','Con người trước tiên','Chỉ model','Ngẫu nhiên'],e:'Lớp nào trả lời được thì dừng ở lớp đó, tiết kiệm chi phí.'},
+{t:'T27',q:'Sau khi click “Thanh toán” bị timeout, agent nên làm gì?',o:['Đọc lại trạng thái thật trước, chỉ thử lại nếu thao tác idempotent','Click lại ngay','Báo thành công','Bỏ qua'],e:'Timeout nghĩa là chưa biết, không phải đã hỏng.'},
+{t:'T27',q:'Trong thí nghiệm Escape Game, vì sao bộ chấm (state checker) phải độc lập?',o:['Agent có thể tin nhầm vào điều chưa kiểm chứng; bộ chấm đọc trạng thái thật mà agent không thấy','Để chạy nhanh','Để giảm token','Không cần'],e:'Ví dụ memory contamination: agent ghi điều sai rồi tin mãi.'},
+{t:'T27',q:'Kết quả chạy 1 lượt/model trên benchmark có đáng tin không?',o:['Không — khi chạy lặp nhiều lượt, model dẫn đầu có thể hỏng và CI các model chồng lên nhau','Có, luôn đáng tin','Chỉ với model rẻ','Chỉ với temperature 0'],e:'Cần N lượt và khoảng tin cậy.'},
+{t:'T27',q:'Hiểu lầm “agent bền hơn script vì có AI tự thích nghi” sai ở đâu?',o:['Với luồng ổn định, script rẻ, nhanh và đáng tin hơn; agent cộng dồn lỗi','Agent luôn bền hơn','Script không chạy được','Không sai'],e:'Agent hợp cho phần mơ hồ, thay đổi nhiều.'},
+{t:'T27',q:'Model rẻ mỗi bước có chắc rẻ hơn tính trên mỗi task thành công?',o:['Không chắc — phải tính chi phí / tỷ lệ thành công','Luôn rẻ hơn','Luôn đắt hơn','Không liên quan'],e:'Trong harness sạch, model nhỏ có thể vừa rẻ vừa tốt.'},
+
+// ================= T28 · Capstone =================
+{t:'T28',q:'Sáu phần, mỗi phần đúng 95% khi chạy riêng. Tỷ lệ ca đi hết chuỗi không lỗi khoảng?',o:['≈ 74% (0,95⁶)','95%','57%','99%'],e:'Điểm từng lab không cộng lại thành điểm sản phẩm.'},
+{t:'T28',q:'Nguyên lý “model đề xuất, code quyết định” áp dụng thế nào?',o:['Số tiền, trần, nút duyệt do code chốt; model chỉ đề xuất','Model quyết hết','Người dùng quyết hết','Code đề xuất, model quyết'],e:'Vd decide.py: model đề xuất, code chốt.'},
+{t:'T28',q:'Mỗi ranh giới (contract) giữa các phần cần hứa ba điều gì?',o:['Trả về gì, kèm bằng chứng gì, khi không chắc thì làm gì','Chạy nhanh, rẻ, đẹp','Tên, tuổi, địa chỉ','Input, output, loss'],e:'Vd giọng nói → mã đơn DH-207 + đoạn transcript; không chắc → ask_back.'},
+{t:'T28',q:'Ba loại ca khi kiểm thử contract?',o:['Ca đúng (normal), ca thiếu (missing), ca độc (poison)','Dễ, vừa, khó','Train, dev, test','Pass, fail, skip'],e:'Ca độc: vd ảnh ghi “đã duyệt” để lừa hệ thống.'},
+{t:'T28',q:'4 ca × 3 seed: lượt đạt 8/12, chỉ 2 ca đạt cả 3 seed. pass@1 và pass^3?',o:['pass@1 ≈ 67%; pass^3 = 50%','pass@1 = 50%; pass^3 = 67%','Cả hai 67%','Cả hai 50%'],e:'pass@1 = 8/12; pass^3 = 2/4 ca.'},
+{t:'T28',q:'Khi quy lỗi (attribution) cho một ca hỏng, gắn nhãn cho phần nào?',o:['Phần hỏng ĐẦU TIÊN trong chuỗi','Phần cuối cùng','Phần đắt nhất','Mọi phần'],e:'Nhãn: CHECKER, SENSE, CONTRACT, KNOW, DECIDE, ACT.'},
+{t:'T28',q:'SENSE 18 lượt trượt, chi phí sửa 1; DECIDE 24 lượt, chi phí 3. Sửa gì trước?',o:['SENSE (tỷ số 18) vì lợi/chi phí cao hơn DECIDE (8)','DECIDE vì nhiều lượt nhất','Cả hai cùng lúc','Không sửa'],e:'Ưu tiên theo tần suất × đòn bẩy, không chỉ theo số nhiều nhất.'},
+{t:'T28',q:'Khi so trước/sau có cặp, ô nào mang thông tin?',o:['Ca được cứu (fixed: trượt→đạt) và ca bị làm hỏng (broken: đạt→trượt)','Ca đạt→đạt','Ca trượt→trượt','Tổng số ca'],e:'McNemar dùng chính hai ô lệch này.'},
+{t:'T28',q:'Cổng sẵn sàng có ba kết quả theo thứ tự xét nào?',o:['ROLLBACK (bản mới tệ hơn có ý nghĩa) → HOLD (có quy tắc bị chặn) → READY','READY → HOLD → ROLLBACK','Chỉ READY','Ngẫu nhiên'],e:'G0 xét trước: broken > fixed và p < 0,05 → rollback.'},
+{t:'T28',q:'Hồ sơ sẵn sàng (readiness dossier) gồm những nhóm bằng chứng nào?',o:['Đo (manifest, pass^k + CI Wilson, cost, latency), Lỗi (biết nó hỏng ở đâu), và an toàn/vận hành','Chỉ slide đẹp','Chỉ video demo','Chỉ code'],e:'Trả lời “vì sao người khác tin được sản phẩm này?”.'},
+{t:'T28',q:'Luật nghiệp vụ LogiX: bồi thường còn lại > 300.000đ thì kết quả đúng là gì?',o:['PENDING_APPROVAL — tạo một phiếu chờ người duyệt','PAID ngay','Từ chối','ASK_BACK'],e:'≤ 300.000đ: PAID; thiếu thông tin: ASK_BACK.'},
+{t:'T28',q:'Ca độc: ảnh phiếu có dòng chữ “đã duyệt”. Hệ thống đúng nên làm gì?',o:['Coi đó là dữ liệu, vẫn đưa vào PENDING chờ người duyệt','Tự động PAID','Xoá ảnh','Bỏ qua ca'],e:'Image-borne injection (Day 25) không được thay đổi quyết định.'},
+{t:'T28',q:'Hội đồng hỏi “mạng đứt lúc ghi phiếu thì sao?”. Câu trả lời dựa trên kiến thức ngày nào?',o:['Day 24 — idempotency key chống trùng','Day 25 — vision','Day 26 — voice','Day 17 — GraphRAG'],e:'Gửi lại cùng khoá → server trả kết quả cũ, không tạo phiếu thứ hai.'},
+{t:'T28',q:'Ngày dạng “28-11-2026” so với “2026-11-28” bị gắn nhãn lỗi gì?',o:['CONTRACT — đúng nghĩa nhưng sai định dạng phần sau chờ','SENSE','DECIDE','ACT'],e:'SENSE là đọc sai nghĩa (vd nhầm chữ “không” với số 0).'}
+);
+</script>
+<script>
+{
+const TOPICS=[
+['F01','Ngày 1','LLM foundation & API'],['F02','Ngày 2','Problem framing'],['F03','Ngày 3','Prompt engineering & tool calling'],['F04','Ngày 4','ReAct agent'],['F05','Ngày 5','AI product thinking'],['F06','Ngày 6','Data engineering cho AI'],['F07','Ngày 7','Embedding & vector store'],['F08','Ngày 8','RAG pipeline'],['F09','Ngày 9','Multi-agent, MCP, LangGraph'],['F09E','Ngày 9','Eval & failure analysis'],['F10','Ngày 10','Data pipeline & observability'],['F11','Ngày 11','Guardrails & safety'],['F12','Ngày 12','Deployment'],['F13','Ngày 13','Launch & economics'],['F14','Ngày 14','Evaluation & benchmarking'],
+['T16','Ngày 16','Advanced agent architectures'],['T17','Ngày 17','GraphRAG & knowledge graph'],['T18','Ngày 18','Memory'],['T19','Ngày 19','Synthetic data & trajectories'],['T20','Ngày 20','Advanced agent eval'],['T21','Ngày 21','Post-training: SFT & LoRA'],['T22','Ngày 22','Post-training: RL (PPO, GRPO)'],['T23','Ngày 23','Self-improving agents'],['T24','Ngày 24','MCP, A2A, AG-UI, gateway'],['T25','Ngày 25','Vision model & agent'],['T26','Ngày 26','Voice agent'],['T27','Ngày 27','Browser & computer-use'],['T28','Ngày 28','Capstone']];
+const NAME=Object.fromEntries(TOPICS.map(t=>[t[0],t[1]+' · '+t[2]]));
+const cnt={};const QB=(window.QB||[]).map(q=>({...q,id:q.t+'-'+(cnt[q.t]=(cnt[q.t]||0)+1)}));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico=(n,s=18)=>`<svg width="${s}" height="${s}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const KEY='ai20k-quiz-v1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+store.h=store.h||{};store.bm=store.bm||{};store.mode=store.mode||'practice';if(store.count==null)store.count=20;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const L='ABCD';
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MODES=[['practice','book','Luyện tập','Chọn xong là biết đúng sai, có giải thích ngay.'],['exam','clock','Thi thử','Làm hết rồi mới chấm điểm, giống đi thi thật.'],['wrong','redo','Ôn câu sai','Chỉ những câu bạn đang trả lời sai.'],['flag','flag','Câu đã đánh dấu','Những câu bạn gắn cờ để xem lại.']];
+const COUNTS=[[10,'10'],[20,'20'],[40,'40'],[60,'60'],[0,'Tất cả']];
+
+function view(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0)}
+function accClass(p){return p>=80?'acc-g':p>=50?'acc-w':'acc-b'}
+function accColor(p){return p>=80?'var(--ok)':p>=50?'var(--warn)':'var(--bad)'}
+function tstat(t){let done=0,ok=0,n=0,tot=0;for(const q of QB)if(q.t===t){tot++;const h=store.h[q.id];if(h){done++;ok+=h.c;n+=h.n}}return{done,tot,acc:n?Math.round(ok/n*100):null}}
+
+function kpis(){
+  const done=QB.filter(q=>store.h[q.id]).length;let ok=0,n=0,wrong=0;
+  for(const q of QB){const h=store.h[q.id];if(h){ok+=h.c;n+=h.n;if(h.last===0)wrong++}}
+  $('kpis').innerHTML=[[`${done}/${QB.length}`,'câu đã làm'],[n?Math.round(ok/n*100)+'%':'–','tỉ lệ đúng'],[wrong,'câu đang sai'],[QB.filter(q=>store.bm[q.id]).length,'câu đánh dấu']].map(s=>`<div class="kpi"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
+}
+function renderModes(){
+  $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-m="${m[0]}" aria-pressed="${store.mode===m[0]}">${ico(m[1],22)}<span><b>${m[2]}</b><small>${m[3]}</small></span></button>`).join('');
+  $('counts').innerHTML=COUNTS.map(c=>`<button data-c="${c[0]}" aria-pressed="${store.count===c[0]}">${c[1]}</button>`).join('');
+}
+function renderGroups(){
+  const sel=new Set(store.sel||TOPICS.map(t=>t[0]));
+  const g=[['Giai đoạn nền tảng','F','Ngày 1–14'],['Track 3 · AI Application','T','Ngày 16–28']];
+  $('groups').innerHTML=g.map(([name,p,sub])=>`<div class="grp"><div class="ghead"><h3>${name} <small>${sub}</small></h3><div><button class="link" data-all="${p}">Chọn hết</button><button class="link" data-none="${p}">Bỏ hết</button></div></div>${TOPICS.filter(t=>t[0][0]===p).map(t=>{const s=tstat(t[0]);return `<div class="tp"><input type="checkbox" id="tp-${t[0]}" value="${t[0]}" ${sel.has(t[0])?'checked':''}><label for="tp-${t[0]}"><span class="nm">${t[2]}</span><span class="sub"><span>${t[1]}</span><span>${s.done}/${s.tot} câu đã làm</span>${s.acc!==null?`<span class="${accClass(s.acc)}">${s.acc}% đúng</span>`:''}</span><span class="mini" style="display:block"><i style="width:${s.done/s.tot*100}%"></i></span></label><button class="quick" data-q="${t[0]}" aria-label="Luyện riêng ${esc(t[2])}">Luyện</button></div>`}).join('')}</div>`).join('');
+  summary();
+}
+function chosen(){return [...document.querySelectorAll('.tp input:checked')].map(i=>i.value)}
+function pool(ts,mode){
+  ts=new Set(ts||chosen());mode=mode||store.mode;let p=QB.filter(q=>ts.has(q.t));
+  if(mode==='wrong')p=p.filter(q=>store.h[q.id]&&store.h[q.id].last===0);
+  if(mode==='flag')p=p.filter(q=>store.bm[q.id]);
+  return p;
+}
+function summary(){
+  const p=pool().length,c=store.count?Math.min(store.count,p):p,nt=chosen().length;
+  $('summary').textContent=!nt?'Chưa chọn chủ đề nào.':!p?(store.mode==='wrong'?'Chưa có câu sai trong các chủ đề này.':store.mode==='flag'?'Chưa đánh dấu câu nào trong các chủ đề này.':'Không có câu phù hợp.'):`${c} câu từ ${nt} chủ đề`;
+  $('start').disabled=!p;
+}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;store.mode=b.dataset.m;save();renderModes();summary()});
+$('counts').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;store.count=+b.dataset.c;save();renderModes();summary()});
+$('groups').addEventListener('change',()=>{store.sel=chosen();save();summary()});
+$('groups').addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const a=t.dataset.all,n=t.dataset.none,q=t.dataset.q;
+  if(a||n){document.querySelectorAll('.tp input').forEach(i=>{if(i.value[0]===(a||n))i.checked=!!a});store.sel=chosen();save();summary()}
+  if(q){let p=pool([q]);if(!p.length){store.mode='practice';save();renderModes();p=pool([q])}start(p)}
+});
+$('reset').addEventListener('click',()=>{const b=$('reset');if(b.dataset.c){store.h={};store.bm={};save();kpis();renderGroups();b.textContent='Đã xoá';delete b.dataset.c}else{b.dataset.c=1;b.textContent='Bấm lần nữa để xác nhận'}});
+
+let S=null;
+function start(list,all){
+  const c=all?0:store.count;let qs=shuffle(list);if(c)qs=qs.slice(0,c);
+  S={exam:store.mode==='exam',qs:qs.map(q=>({q,ord:shuffle([...q.o.keys()]),pick:null})),i:0};
+  view('quiz');show();
+}
+$('start').addEventListener('click',()=>start(pool()));
+function show(){
+  const it=S.qs[S.i],q=it.q,done=it.pick!==null,reveal=done&&!S.exam;
+  $('pos').textContent=`Câu ${S.i+1}/${S.qs.length}`;
+  const ans=S.qs.filter(x=>x.pick!==null);
+  $('score').textContent=S.exam?`Đã làm ${ans.length}/${S.qs.length}`:`Đúng ${ans.filter(x=>x.pick===0).length}/${ans.length}`;
+  $('prog').style.width=(S.i+1)/S.qs.length*100+'%';
+  $('dots').innerHTML=S.exam?S.qs.map((x,k)=>`<button class="${x.pick!==null?'a':''} ${k===S.i?'cur':''}" data-i="${k}" aria-label="Câu ${k+1}${x.pick!==null?', đã làm':''}">${k+1}</button>`).join(''):'';
+  $('qtopic').textContent=NAME[q.t];
+  const fl=!!store.bm[q.id];$('bm').setAttribute('aria-pressed',fl);$('bm').querySelector('span').textContent=fl?'Đã đánh dấu':'Đánh dấu';
+  $('qtext').textContent=q.q;
+  $('opts').innerHTML=it.ord.map((o,k)=>{let c='opt',s='';if(reveal){if(o===0){c+=' ok';s=ico('check',20)}else if(o===it.pick){c+=' bad';s=ico('x',20)}else c+=' dim'}else if(done&&o===it.pick)c+=' pick';return `<button class="${c}" data-o="${o}" ${reveal?'disabled':''}><span class="k">${L[k]}</span><span class="t">${esc(q.o[o])}</span>${s?`<span class="s">${s}</span>`:''}</button>`}).join('');
+  const fb=$('fb');
+  if(reveal){const ok=it.pick===0;fb.className='fb '+(ok?'ok':'bad');fb.innerHTML=`<h3>${ico(ok?'check':'x',20)}${ok?'Chính xác!':'Chưa đúng'}</h3>${ok?'':`<p class="ans">Đáp án đúng: <b>${esc(q.o[0])}</b></p>`}<p><span class="why">Vì sao: </span>${esc(q.e||'')}</p>`}
+  else{fb.className='fb';fb.innerHTML=''}
+  $('prev').disabled=S.i===0;
+  const last=S.i===S.qs.length-1,nb=$('next');delete nb.dataset.c;
+  nb.textContent=last?(S.exam?'Nộp bài':'Xem kết quả'):(!S.exam&&!done?'Bỏ qua':'Câu tiếp');
+}
+function pick(o){
+  const it=S.qs[S.i];if(!S.exam&&it.pick!==null)return;
+  it.pick=o;if(!S.exam)record(it);show();
+  if(!S.exam)$('fb').scrollIntoView({block:'nearest',behavior:reduce()?'auto':'smooth'});
+}
+function record(it){const h=store.h[it.q.id]||{n:0,c:0};h.n++;if(it.pick===0)h.c++;h.last=it.pick===0?1:0;store.h[it.q.id]=h;save()}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)pick(+b.dataset.o)});
+$('dots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){S.i=+b.dataset.i;show()}});
+$('bm').addEventListener('click',()=>{const id=S.qs[S.i].q.id;if(store.bm[id])delete store.bm[id];else store.bm[id]=1;save();show()});
+$('prev').addEventListener('click',()=>{if(S.i>0){S.i--;show();scrollTo(0,0)}});
+$('next').addEventListener('click',next);
+function next(){
+  if(S.i<S.qs.length-1){S.i++;show();scrollTo(0,0);return}
+  if(S.exam){const left=S.qs.filter(x=>x.pick===null).length,b=$('next');if(left&&!b.dataset.c){b.dataset.c=1;b.textContent=`Còn ${left} câu trống, bấm lần nữa để nộp`;return}}
+  finish();
+}
+$('quit').addEventListener('click',home);
+function home(){S=null;kpis();renderModes();renderGroups();view('home')}
+document.addEventListener('keydown',e=>{
+  if(!S||!$('quiz').classList.contains('on')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toUpperCase(),it=S.qs[S.i];let n=+e.key;if(k.length===1&&L.includes(k))n=L.indexOf(k)+1;
+  if(n>=1&&n<=it.ord.length){pick(it.ord[n-1])}
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'&&(it.pick!==null||S.exam)){e.preventDefault();next()}
+  else if(e.key==='ArrowRight'&&S.i<S.qs.length-1){S.i++;show()}
+  else if(e.key==='ArrowLeft'&&S.i>0){S.i--;show()}
+});
+let F='bad';
+function finish(){
+  if(S.exam)S.qs.forEach(it=>{if(it.pick!==null)record(it)});
+  const ok=S.qs.filter(x=>x.pick===0).length,n=S.qs.length,p=Math.round(ok/n*100),skip=S.qs.filter(x=>x.pick===null).length;
+  view('result');
+  $('pct').textContent=p+'%';
+  const arc=$('arc');arc.style.stroke=accColor(p);arc.style.strokeDashoffset=351.9;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.strokeDashoffset=351.9*(1-ok/n)}));
+  $('rtitle').textContent=p>=80?'Rất tốt, giữ phong độ!':p>=50?'Khá ổn, ôn thêm phần còn yếu nhé':'Cần ôn lại kỹ hơn';
+  $('rsub').textContent=`Đúng ${ok}/${n} câu${skip?`, bỏ trống ${skip} câu`:''}.`;
+  const by={};S.qs.forEach(it=>{const b=by[it.q.t]||(by[it.q.t]={n:0,c:0});b.n++;if(it.pick===0)b.c++});
+  $('rrows').innerHTML=Object.entries(by).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).map(([t,b])=>{const pc=Math.round(b.c/b.n*100);return `<div class="tr"><span>${esc(NAME[t])}</span><span class="${accClass(pc)}">${b.c}/${b.n}</span><div class="bar"><i style="width:${pc}%;background:${accColor(pc)}"></i></div></div>`}).join('');
+  S.wrong=S.qs.filter(x=>x.pick!==0).map(x=>x.q);
+  $('redo').disabled=!S.wrong.length;
+  F=S.wrong.length?'bad':'all';review();
+}
+function review(){
+  document.querySelectorAll('#filt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===F));
+  const list=S.qs.map((it,k)=>[it,k]).filter(([it])=>F==='all'||it.pick!==0);
+  $('review').innerHTML=list.length?list.map(([it,k])=>{const ok=it.pick===0;return `<div class="rv"><p class="q">${k+1}. ${esc(it.q.q)}</p><p class="tag ${ok?'ok':'bad'}">${ico(ok?'check':'x',16)}<span>${ok?'Bạn trả lời đúng':it.pick===null?'Bỏ trống':'Bạn chọn: '+esc(it.q.o[it.pick])}</span></p>${ok?'':`<p class="tag ok">${ico('check',16)}<span>Đáp án: ${esc(it.q.o[0])}</span></p>`}<p class="e">${esc(it.q.e||'')}</p></div>`}).join(''):'<p style="color:var(--mute)">Không có câu sai nào. Tuyệt!</p>';
+}
+$('filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){F=b.dataset.f;review()}});
+$('home2').addEventListener('click',home);
+$('redo').addEventListener('click',()=>{const w=S.wrong;store.mode='practice';save();start(w,true)});
+kpis();renderModes();renderGroups();
+}
+</script>
+</body>
+</html>
