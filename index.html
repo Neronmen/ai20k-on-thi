@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -45,7 +45,13 @@ svg{flex:none}
 .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--on-pri);font-size:14px}
 .hint{margin:-4px 0 14px;color:var(--mute);font-size:15px;max-width:68ch}
 .path{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:14px;font-size:14px;font-weight:600}
-.path span{background:var(--soft);color:var(--pri);border-radius:999px;padding:4px 12px}
+.path a{background:var(--soft);color:var(--pri);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.path a:hover{background:var(--line)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.theme{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;color:var(--mute)}
+.theme:hover{color:var(--pri);border-color:var(--pri)}
+.step{scroll-margin-top:12px}
+.st{font-weight:600}.st.done{color:var(--ok)}.st.doing{color:var(--warn)}
 .path i{color:var(--mute);font-style:normal}
 .nextc{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--soft);border:2px solid var(--pri);border-radius:16px;padding:16px 18px;margin-bottom:14px}
 .nextc div{flex:1;min-width:200px}
@@ -72,7 +78,6 @@ svg{flex:none}
 .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .mode{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;min-height:44px;transition:border-color .15s}
 .mode:hover{border-color:var(--pri)}
-.mode[aria-pressed=true]{border-color:var(--pri);background:var(--soft)}
 .mode svg{color:var(--pri);margin-top:2px}
 .mode b{display:block}
 .mode small{color:var(--mute);font-size:14px;line-height:1.45;display:block}
@@ -184,31 +189,33 @@ kbd{font:600 12px "Be Vietnam Pro",sans-serif;border:1px solid var(--line);borde
 <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></symbol>
 </svg>
 
 <div class="view on" id="home">
 <header class="top"><div class="wrap">
-<div class="kick">AI20K · Khoá 5 · L3–4</div>
+<div class="topbar"><div class="kick">AI20K · Khoá 5 · L3–4</div><button class="theme" id="theme"></button></div>
 <h1>Ôn thi giữa kỳ</h1>
 <p>Trắc nghiệm soạn từ slide 28 buổi. Học theo lộ trình từ Ngày 1 tới Ngày 28, ôn lại câu sai, rồi làm đề thi thử riêng để tự kiểm tra.</p>
-<div class="path" aria-label="Lộ trình ôn tập"><span>1 · Luyện từng ngày</span><i>→</i><span>2 · Ôn chỗ yếu</span><i>→</i><span>3 · Thi thử</span></div>
+<nav class="path" aria-label="Lộ trình ôn tập"><a href="#s1">1 · Luyện từng ngày</a><i aria-hidden="true">→</i><a href="#s2">2 · Ôn chỗ yếu</a><i aria-hidden="true">→</i><a href="#s3">3 · Thi thử</a></nav>
 <div class="kpis" id="kpis"></div>
 </div></header>
 
 <main class="wrap">
-<section class="step">
+<section class="step" id="s1">
 <h2><span class="num">1</span>Luyện theo lộ trình</h2>
 <p class="hint">Học lần lượt từng ngày. Mỗi câu chọn xong sẽ hiện đáp án và giải thích. Làm hết câu của một ngày và đúng từ 80% trở lên thì ngày đó được đánh dấu “Đã vững”.</p>
 <div id="nextday"></div>
 <div id="road"></div>
 </section>
-<section class="step">
+<section class="step" id="s2">
 <h2><span class="num">2</span>Ôn chỗ yếu</h2>
 <p class="hint">Làm lại những câu đang sai hoặc đã đánh dấu, cho tới khi hết sai.</p>
 <div class="modes" id="revs"></div>
 </section>
-<section class="step">
+<section class="step" id="s3">
 <h2><span class="num">3</span>Thi thử</h2>
 <p class="hint">Hai đề riêng, câu hỏi không trùng với phần luyện tập, trộn đủ 28 ngày. Làm hết rồi mới chấm điểm, giống thi thật. Nên làm sau khi đã luyện xong lộ trình.</p>
 <div class="exams" id="exams"></div>
@@ -799,7 +806,7 @@ function renderRoad(){
   if(nx){const s=dstat(nx[0]);$('nextday').innerHTML=`<div class="nextc"><div><small>${s.st==='new'?'Bài tiếp theo':'Đang học dở'}</small><b>${nx[1]} · ${esc(nx[2])}</b><span>${s.tot} câu luyện tập${s.done?` · đã làm ${s.done}, đúng ${s.right}`:''}</span></div><button class="btn pri" data-d="${nx[0]}">${ico('play')}${s.st==='new'?'Bắt đầu học':'Học tiếp'}</button></div>`}
   else $('nextday').innerHTML=`<div class="nextc"><div><small>Hoàn thành lộ trình</small><b>Bạn đã vững cả ${TOPICS.length} bài</b><span>Chuyển sang bước 3 để làm đề thi thử.</span></div></div>`;
   const g=[['Giai đoạn nền tảng','F','Ngày 1–14'],['Track 3 · AI Application','T','Ngày 16–28']];
-  $('road').innerHTML=g.map(([name,p,sub])=>`<div class="grp"><div class="ghead"><h3>${name} <small>${sub}</small></h3></div>${TOPICS.filter(t=>t[0][0]===p).map(t=>{const s=dstat(t[0]),cur=nx&&nx[0]===t[0];return `<div class="day${cur?' cur':''}"><span class="badge ${s.st}" aria-hidden="true">${s.st==='done'?ico('check',16):dayNo(t)}</span><div><span class="nm">${esc(t[2])}</span><span class="sub"><span>${t[1]}</span><span>${s.done}/${s.tot} câu</span>${s.acc!==null?`<span class="${accClass(s.acc)}">${s.acc}% đúng</span>`:''}<span>${ST[s.st]}</span></span><span class="mini" style="display:block"><i style="width:${s.done/s.tot*100}%"></i></span></div><button class="quick${cur?' pri':''}" data-d="${t[0]}" aria-label="Luyện ${t[1]}: ${esc(t[2])}">${s.st==='new'?'Học':s.st==='done'?'Luyện lại':'Học tiếp'}</button></div>`}).join('')}</div>`).join('');
+  $('road').innerHTML=g.map(([name,p,sub])=>`<div class="grp"><div class="ghead"><h3>${name} <small>${sub}</small></h3></div>${TOPICS.filter(t=>t[0][0]===p).map(t=>{const s=dstat(t[0]),cur=nx&&nx[0]===t[0];return `<div class="day${cur?' cur':''}"><span class="badge ${s.st}" aria-hidden="true">${s.st==='done'?ico('check',16):dayNo(t)}</span><div><span class="nm">${esc(t[2])}</span><span class="sub"><span>${t[1]}</span><span>${s.done}/${s.tot} câu</span>${s.acc!==null?`<span class="${accClass(s.acc)}">${s.acc}% đúng</span>`:''}<span class="st ${s.st}">${ST[s.st]}</span></span><span class="mini" style="display:block"><i style="width:${s.done/s.tot*100}%"></i></span></div><button class="quick${cur?' pri':''}" data-d="${t[0]}" aria-label="Luyện ${t[1]}: ${esc(t[2])}">${s.st==='new'?'Học':s.st==='done'?'Luyện lại':'Học tiếp'}</button></div>`}).join('')}</div>`).join('');
 }
 function renderRevs(){
   const w=wrongQs().length,f=flagQs().length;
@@ -879,8 +886,9 @@ function finish(){
   $('pct').textContent=p+'%';
   const arc=$('arc');arc.style.stroke=accColor(p);arc.style.strokeDashoffset=351.9;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{arc.style.strokeDashoffset=351.9*(1-ok/n)}));
-  $('rtitle').textContent=p>=80?'Rất tốt, giữ phong độ!':p>=50?'Khá ổn, ôn thêm phần còn yếu nhé':'Cần ôn lại kỹ hơn';
-  $('rsub').textContent=`Đúng ${ok}/${n} câu${skip?`, bỏ trống ${skip} câu`:''}.`;
+  const ds=S.day&&dstat(S.day);
+  $('rtitle').textContent=ds?(ds.st==='done'?`${S.title}: đã vững`:`${S.title}: chưa vững`):p>=80?'Rất tốt, giữ phong độ!':p>=50?'Khá ổn, ôn thêm phần còn yếu nhé':'Cần ôn lại kỹ hơn';
+  $('rsub').textContent=`Đúng ${ok}/${n} câu${skip?`, bỏ trống ${skip} câu`:''}.`+(ds?(ds.st==='done'?' Có thể học ngày tiếp theo.':` Cần làm hết ${ds.tot} câu và đúng từ 80% (hiện đúng ${ds.right}/${ds.tot}). Làm lại câu sai rồi học tiếp.`):'');
   const by={};S.qs.forEach(it=>{const b=by[it.q.t]||(by[it.q.t]={n:0,c:0});b.n++;if(it.pick===0)b.c++});
   $('rrows').innerHTML=Object.entries(by).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).map(([t,b])=>{const pc=Math.round(b.c/b.n*100);return `<div class="tr"><span>${esc(NAME[t])}</span><span class="${accClass(pc)}">${b.c}/${b.n}</span><div class="bar"><i style="width:${pc}%;background:${accColor(pc)}"></i></div></div>`}).join('');
   S.wrong=S.qs.filter(x=>x.pick!==0).map(x=>x.q);
@@ -894,7 +902,10 @@ function review(){
 }
 $('filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){F=b.dataset.f;review()}});
 $('home2').addEventListener('click',home);
-$('redo').addEventListener('click',()=>start(S.wrong,{title:'Làm lại câu sai'}));
+$('redo').addEventListener('click',()=>start(S.wrong,{title:S.day?S.title:'Làm lại câu sai',day:S.day}));
+function applyTheme(){let t=null;try{t=localStorage.getItem('ai20k-theme')}catch(e){}t=t||'dark';document.documentElement.dataset.theme=t;const dark=t==='dark';$('theme').innerHTML=ico(dark?'sun':'moon',16)+(dark?'Nền sáng':'Nền tối');$('theme').setAttribute('aria-label',dark?'Chuyển sang nền sáng':'Chuyển sang nền tối');$('theme').dataset.dark=dark?1:''}
+$('theme').addEventListener('click',()=>{try{localStorage.setItem('ai20k-theme',$('theme').dataset.dark?'light':'dark')}catch(e){}applyTheme()});
+applyTheme();
 $('nextd').addEventListener('click',e=>startDay(e.currentTarget.dataset.d));
 home();
 }
